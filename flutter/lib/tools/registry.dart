@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/events_screen.dart';
 import '../screens/stars_screen.dart';
 import '../screens/planetarium_screen.dart';
 import '../screens/sun_screen.dart';
@@ -52,8 +53,8 @@ final List<ToolGroup> toolGroups = [
   ToolGroup('Cielo', const Color(0xFF4F6DB3), [
     Tool('moon', 'Luna', Icons.nightlight_round, hint: 'Fasi, orari, prossime fasi', builder: (c) => const MoonScreen()),
     Tool('stars', 'Stelle e costellazioni', Icons.auto_awesome, hint: '88 costellazioni, 247 stelle', builder: (c) => const StarsHubScreen()),
-    Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, hint: 'Pianeti, Luna, ISS'),
-    Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo'),
+    Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, hint: 'Pianeti e Luna', builder: (c) => const TonightScreen()),
+    Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo', builder: (c) => const EventsScreen()),
     Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
     Tool('planets', 'Pianeti', Icons.public, hint: 'Posizioni, dati e storia', builder: (c) => const PlanetsScreen()),
     Tool('planetarium', 'Planetario', Icons.stars, hint: 'Stelle, costellazioni, Via Lattea', builder: (c) => const PlanetariumScreen()),

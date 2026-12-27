@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geotrek/core/astro.dart';
 import 'package:geotrek/core/moon.dart';
 import 'package:geotrek/core/planets.dart';
+import 'package:geotrek/core/sky_events.dart';
 
 void main() {
   test('luna piena del 2026-05-01 circa (elongazione vicina a 180)', () {
@@ -15,5 +16,9 @@ void main() {
   test('Giove: distanza fra 4 e 6,5 UA', () {
     final p = planetPosition(Planet.jupiter, julianDate(DateTime.utc(2026, 12, 27)));
     expect(p.distanceAU > 3.9 && p.distanceAU < 6.5, true);
+  });
+  test('eclissi totale di Sole del 12 agosto 2026 trovata', () {
+    final l = upcomingEclipses(DateTime.utc(2026, 7, 1), 41.9, 12.5, years: 1);
+    expect(l.any((e) => e.solar && e.date.month == 8 && e.date.day == 12 && e.type == 'totale'), true);
   });
 }

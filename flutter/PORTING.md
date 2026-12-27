@@ -6,7 +6,7 @@
 - [x] Almanacco: santi del giorno (Novus/Vetus), onomastici, vite, Martirologio (restano: stagioni, prossime eclissi/meteore)
 - [x] Luna: fasi, orari, prossime fasi (restano: mappa, crateri, zoom)
 - [x] Sole (alba, tramonto, crepuscoli) e Pianeti (posizioni, dati, storia)
-- [ ] Eventi del cielo (eclissi, congiunzioni, meteore, ISS)
+- [x] Eventi del cielo: eclissi, congiunzioni, meteore, «Stasera nel cielo» (resta: ISS)
 - [x] Stelle (247 con nome, etimologia, storia) e 88 costellazioni con mito (restano: catalogo IAU, costellazioni antiche, testi lunghi)
 - [x] Planetario base: stelle colorate, costellazioni, Via Lattea, Sole/Luna/pianeti, orizzonte, zoom e trascinamento (restano: tavole illustrate, sensori, realismo avanzato, nomi)
 - [ ] Coordinate, barometro (sensore o Open-Meteo), livella, ecc.
