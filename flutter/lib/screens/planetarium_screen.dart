@@ -307,7 +307,7 @@ class _SkyPainter extends CustomPainter {
     body(sun, 'Sole', const Color(0xFFFFE08A), 9);
     final mo = moonEq(jd);
     body(mo, 'Luna', const Color(0xFFEDE6D0), 8);
-    for (final p in Planet.observable) {
+    for (final p in observablePlanets) {
       final pos = planetPosition(p, jd);
       body(Equ(pos.ra, pos.dec), p.italian, const Color(0xFFFFD9A0), m.max(2.5, 4.5 - pos.magnitude * 0.25).clamp(2.5, 6.0).toDouble());
     }

@@ -125,7 +125,7 @@ class TonightScreen extends StatelessWidget {
     final mh = horizontal(moonEq(jd).ra, moonEq(jd).dec, jd, p.lat, p.lon);
 
     final rows = <Widget>[];
-    for (final pl in Planet.observable) {
+    for (final pl in observablePlanets) {
       if (pl == Planet.uranus || pl == Planet.neptune || pl == Planet.pluto) continue;
       final pos = planetPosition(pl, jd);
       final h = horizontal(pos.ra, pos.dec, jd, p.lat, p.lon);

@@ -18,7 +18,6 @@ extension PlanetInfo on Planet {
         Planet.jupiter: 142984.0, Planet.saturn: 120536.0, Planet.uranus: 51118.0, Planet.neptune: 49528.0,
         Planet.pluto: 2377.0,
       }[this]!;
-  static List<Planet> get observable => Planet.values.where((p) => p != Planet.earth).toList();
 }
 
 class PlanetPosition {
@@ -140,3 +139,5 @@ Equ planetEq(Planet p, double jd) {
   final q = planetPosition(p, jd);
   return Equ(q.ra, q.dec);
 }
+
+final List<Planet> observablePlanets = Planet.values.where((p) => p != Planet.earth).toList();
