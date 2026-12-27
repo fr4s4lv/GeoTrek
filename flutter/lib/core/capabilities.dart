@@ -67,8 +67,10 @@ class Capabilities extends ChangeNotifier {
         return barometer;
       case Need.location:
         return gps;
+      case Need.lidar:
+        return false; // solo iPhone/iPad Pro con LiDAR (versione iOS)
     }
   }
 }
 
-enum Need { none, accelerometer, gyroscope, magnetometer, barometer, location }
+enum Need { none, accelerometer, gyroscope, magnetometer, barometer, location, lidar }

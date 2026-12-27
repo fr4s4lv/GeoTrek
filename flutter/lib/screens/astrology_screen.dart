@@ -1,6 +1,7 @@
 import 'dart:math' as m;
 import 'package:flutter/material.dart';
 import '../core/astrology.dart';
+import '../core/chinese.dart' as cn;
 import '../core/fmt.dart';
 import '../core/scope.dart';
 import '../core/theme.dart';
@@ -38,15 +39,16 @@ class _AstrologyScreenState extends State<AstrologyScreen> {
     final lat = mode == 1 ? p.lat : (double.tryParse(latC.text.replaceAll(',', '.')) ?? p.lat);
     final lon = mode == 1 ? p.lon : (double.tryParse(lonC.text.replaceAll(',', '.')) ?? p.lon);
     final date = mode == 1 ? DateTime.now() : birth;
+    final isCn = mode == 2;
     final c = computeChart(date, lat.clamp(-89.0, 89.0), lon, system);
     return skyScaffold('Astrologia', [
       SegmentedButton<int>(
-        segments: const [ButtonSegment(value: 1, label: Text('Cielo di adesso')), ButtonSegment(value: 0, label: Text('Tema di nascita'))],
+        segments: const [ButtonSegment(value: 1, label: Text('Cielo di adesso')), ButtonSegment(value: 0, label: Text('Tema di nascita')), ButtonSegment(value: 2, label: Text('Cinese'))],
         selected: {mode},
         onSelectionChanged: (s) => setState(() => mode = s.first),
       ),
       const SizedBox(height: 12),
-      if (mode == 0)
+      if (mode != 1)
         infoCard('Dati di nascita', [
           Row(children: [
             Expanded(
@@ -83,6 +85,8 @@ class _AstrologyScreenState extends State<AstrologyScreen> {
                 style: TextStyle(color: Colors.white54, fontSize: 11)),
           ),
         ]),
+      if (isCn) ..._chinese(birth),
+      if (!isCn) ...[
       const SizedBox(height: 8),
       DropdownButtonFormField<HouseSystem>(
         value: system,
@@ -144,12 +148,95 @@ class _AstrologyScreenState extends State<AstrologyScreen> {
           ),
         const Text('Orbi: congiunzione e opposizione 8°, trigono e quadrato 6°, sestile 4°.', style: TextStyle(color: Colors.white54, fontSize: 11)),
       ]),
+      ],
       const Padding(
         padding: EdgeInsets.all(8),
         child: Text('I calcoli sono astronomici: posizioni apparenti dei corpi sull\'eclittica (zodiaco tropicale). L\'interpretazione astrologica non ha fondamento scientifico: qui è un\'informazione di cultura e tradizione.',
             style: TextStyle(color: Colors.white54, fontSize: 11)),
       ),
     ]);
+  }
+
+  List<Widget> _chinese(DateTime d) {
+    final r = cn.chineseReading(d);
+    final el = cn.elementNames[r.yearStem ~/ 2];
+    final total = r.elementCount.fold<int>(0, (a, b) => a + b).clamp(1, 99);
+    final missing = [for (var i = 0; i < 5; i++) if (r.elementCount[i] == 0) cn.elementNames[i]];
+    final trine = cn.trine(r.animal).where((x) => x != r.animal).toList();
+    String names(List<int> l) => l.map((i) => '${cn.animalEmoji[i]} ${cn.animals[i]}').join('   ');
+    const titles = ['Ora', 'Giorno', 'Mese', 'Anno'];
+    final ps = r.pillars;
+    final dp = r.day;
+    return [
+      const SizedBox(height: 12),
+      infoCard('Oroscopo cinese', [
+        Row(children: [
+          Text(cn.animalEmoji[r.animal], style: const TextStyle(fontSize: 52)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${cn.animals[r.animal]} di $el', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+              Text('${r.yearStem % 2 == 0 ? 'Yang' : 'Yin'} · anno ${cn.stemChars[r.yearStem]}${cn.branchChars[r.animal]} (${cn.stemPinyin[r.yearStem]} ${cn.branchPinyin[r.animal]})',
+                  style: const TextStyle(color: Colors.white60, fontSize: 12)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Text(cn.animalTraits[r.animal]),
+        const SizedBox(height: 6),
+        Text(cn.elementTexts[r.yearStem ~/ 2], style: const TextStyle(color: Colors.white60, fontSize: 12)),
+        const Divider(),
+        kv('Data lunare', 'giorno ${r.lunarDay} del mese ${r.lunarMonth}${r.leap ? ' (bisestile)' : ''}'),
+        kv('Capodanno di quell\'anno', '${r.newYear.day}/${two(r.newYear.month)}/${r.newYear.year}'),
+      ]),
+      const SizedBox(height: 12),
+      infoCard('I quattro pilastri (BaZi)', [
+        Row(children: [
+          for (var i = 0; i < 4; i++)
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.all(3),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(color: i == 1 ? GT.brass.withOpacity(0.18) : Colors.white10, borderRadius: BorderRadius.circular(12)),
+                child: Column(children: [
+                  Text(titles[i], style: const TextStyle(color: Colors.white60, fontSize: 10)),
+                  Text(cn.stemChars[ps[i].stem], style: const TextStyle(fontSize: 28)),
+                  Text(cn.branchChars[ps[i].branch], style: const TextStyle(fontSize: 28)),
+                  Text('${cn.stemPinyin[ps[i].stem]} ${cn.branchPinyin[ps[i].branch]}', style: const TextStyle(fontSize: 9, color: Colors.white60)),
+                  Text('${cn.elementNames[ps[i].stemElement]} · ${cn.animals[ps[i].branch]}', style: const TextStyle(fontSize: 9), textAlign: TextAlign.center),
+                ]),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 6),
+        Text('Il «Maestro del giorno» (evidenziato) è ${cn.stemChars[dp.stem]} ${cn.stemPinyin[dp.stem]}: ${cn.elementNames[dp.stemElement]} ${dp.isYang ? 'Yang' : 'Yin'}, considerato il nucleo della personalità.',
+            style: const TextStyle(color: Colors.white60, fontSize: 12)),
+      ]),
+      const SizedBox(height: 12),
+      infoCard('Equilibrio dei cinque elementi', [
+        for (var i = 0; i < 5; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(children: [
+              SizedBox(width: 110, child: Text('${cn.elementGlyph[i]} ${cn.elementNames[i]}')),
+              Expanded(child: LinearProgressIndicator(value: r.elementCount[i] / total, minHeight: 8, borderRadius: BorderRadius.circular(4), color: GT.brass, backgroundColor: Colors.white12)),
+              SizedBox(width: 24, child: Text('${r.elementCount[i]}', textAlign: TextAlign.right)),
+            ]),
+          ),
+        Text(missing.isEmpty ? 'Tutti e cinque gli elementi sono presenti negli otto caratteri.' : 'Assenti negli otto caratteri: ${missing.join(', ')}.', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+      ]),
+      const SizedBox(height: 12),
+      infoCard('Affinità e contrasti', [
+        kv('Alleati (triade)', names(trine)),
+        kv('Amico segreto', names([cn.secretFriend(r.animal)])),
+        kv('In contrasto', names([cn.clashOf(r.animal)])),
+      ]),
+      const Padding(
+        padding: EdgeInsets.all(8),
+        child: Text('L\'animale è quello dell\'anno lunare (il Capodanno cade fra il 21 gennaio e il 20 febbraio). I quattro pilastri usano i termini solari: l\'anno cambia a Lichun (circa 4 febbraio). Per l\'ora si toglie l\'ora legale. È tradizione culturale, senza fondamento scientifico.',
+            style: TextStyle(color: Colors.white54, fontSize: 11)),
+      ),
+    ];
   }
 
   Widget _three(String label, double lon) {

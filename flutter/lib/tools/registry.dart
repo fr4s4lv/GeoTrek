@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
 import '../screens/astrology_screen.dart';
+import '../screens/astrolabe_screen.dart';
 import '../screens/sextant_screen.dart';
 import '../screens/sundial_screen.dart';
 import '../screens/places_screens.dart';
@@ -56,7 +57,7 @@ final List<ToolGroup> toolGroups = [
   ToolGroup('Misure', const Color(0xFF6B8E5A), [
     Tool('level', 'Livella', Icons.straighten, need: Need.accelerometer, builder: (c) => const LevelScreen()),
     Tool('incl', 'Inclinometro', Icons.architecture, need: Need.accelerometer, builder: (c) => const InclinometerScreen()),
-    Tool('measure', 'Metro', Icons.square_foot, hint: 'Richiede LiDAR/AR', need: Need.none),
+    Tool('measure', 'Metro', Icons.square_foot, hint: 'Richiede LiDAR/AR (solo iPhone/iPad Pro)', need: Need.lidar),
     Tool('units', 'Convertitore', Icons.swap_horiz, builder: (c) => const UnitsScreen()),
   ]),
   ToolGroup('Cielo', const Color(0xFF4F6DB3), [
@@ -72,7 +73,7 @@ final List<ToolGroup> toolGroups = [
   ]),
   ToolGroup('Tradizione', const Color(0xFF8A5A8E), [
     Tool('sundial', 'Meridiana', Icons.wb_sunny_outlined, hint: 'Ombra e orientamento', builder: (c) => const SundialScreen()),
-    Tool('astrolabe', 'Astrolabio', Icons.blur_circular),
+    Tool('astrolabe', 'Astrolabio', Icons.blur_circular, hint: 'Cielo, orizzonte e ore', builder: (c) => const AstrolabeScreen()),
     Tool('astro', 'Astrologia', Icons.grain, hint: 'Tema di nascita e cielo di adesso', builder: (c) => const AstrologyScreen()),
     Tool('almanac', 'Almanacco', Icons.calendar_month, hint: 'Santi, onomastici, Martirologio', builder: (c) => const AlmanacScreen()),
   ]),
