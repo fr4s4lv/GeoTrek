@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/coords_screen.dart';
+import '../screens/emergency_screen.dart';
 import '../screens/events_screen.dart';
 import '../screens/stars_screen.dart';
 import '../screens/planetarium_screen.dart';
@@ -36,12 +38,12 @@ final List<ToolGroup> toolGroups = [
   ]),
   ToolGroup('Orientamento', const Color(0xFF298580), [
     Tool('find', 'Ritrova', Icons.explore, hint: 'Torna a un punto', need: Need.location),
-    Tool('coords', 'Formati di coordinate', Icons.place, hint: 'UTM, MGRS, Plus Code'),
+    Tool('coords', 'Formati di coordinate', Icons.place, hint: 'UTM, MGRS, Plus Code', builder: (c) => const CoordsScreen()),
     Tool('distance', 'Distanza', Icons.directions_walk, hint: 'Con GPS', need: Need.location),
   ]),
   ToolGroup('Movimento', const Color(0xFFB5703A), [
     Tool('speed', 'Tachimetro', Icons.speed, need: Need.location),
-    Tool('sos', 'Emergenza', Icons.medical_services, hint: 'Coordinate da comunicare', need: Need.location),
+    Tool('sos', 'Emergenza', Icons.medical_services, hint: 'Coordinate da comunicare', builder: (c) => const EmergencyScreen()),
     Tool('accel', 'Accelerometro e giroscopio', Icons.show_chart, need: Need.accelerometer),
   ]),
   ToolGroup('Misure', const Color(0xFF6B8E5A), [

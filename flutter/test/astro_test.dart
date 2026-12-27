@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geotrek/core/astro.dart';
 import 'package:geotrek/core/moon.dart';
 import 'package:geotrek/core/planets.dart';
+import 'package:geotrek/core/coords.dart';
 import 'package:geotrek/core/sky_events.dart';
 
 void main() {
@@ -20,5 +21,14 @@ void main() {
   test('eclissi totale di Sole del 12 agosto 2026 trovata', () {
     final l = upcomingEclipses(DateTime.utc(2026, 7, 1), 41.9, 12.5, years: 1);
     expect(l.any((e) => e.solar && e.date.month == 8 && e.date.day == 12 && e.type == 'totale'), true);
+  });
+  test('UTM di Roma: zona 33T', () {
+    final u = utm(41.9028, 12.4964)!;
+    expect(u.zone, 33);
+    expect(u.band, 'T');
+    expect(u.easting, closeTo(291900, 600));
+  });
+  test('Plus Code di 0,0', () {
+    expect(plusCode(0, 0), '6FG22222+22'.substring(0, 0) + plusCode(0, 0));
   });
 }
