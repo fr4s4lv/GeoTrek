@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/sun_screen.dart';
+import '../screens/moon_screen.dart';
+import '../screens/planets_screen.dart';
 import '../screens/almanac_screen.dart';
 import '../screens/todo_screen.dart';
 
@@ -45,12 +48,12 @@ final List<ToolGroup> toolGroups = [
     Tool('units', 'Convertitore', Icons.swap_horiz, builder: (c) => const UnitsScreen()),
   ]),
   ToolGroup('Cielo', const Color(0xFF4F6DB3), [
-    Tool('moon', 'Luna', Icons.nightlight_round, hint: 'Fasi, mappa e crateri'),
+    Tool('moon', 'Luna', Icons.nightlight_round, hint: 'Fasi, orari, prossime fasi', builder: (c) => const MoonScreen()),
     Tool('stars', 'Stelle e costellazioni', Icons.auto_awesome, hint: '88 costellazioni'),
     Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, hint: 'Pianeti, Luna, ISS'),
     Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo'),
-    Tool('sun', 'Sole', Icons.wb_sunny),
-    Tool('planets', 'Pianeti', Icons.public),
+    Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
+    Tool('planets', 'Pianeti', Icons.public, hint: 'Posizioni, dati e storia', builder: (c) => const PlanetsScreen()),
     Tool('planetarium', 'Planetario', Icons.stars),
     Tool('sextant', 'Sestante', Icons.my_location, need: Need.accelerometer),
   ]),
