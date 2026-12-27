@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/almanac_screen.dart';
 import '../screens/todo_screen.dart';
 
 class Tool {
@@ -57,7 +58,7 @@ final List<ToolGroup> toolGroups = [
     Tool('sundial', 'Meridiana', Icons.wb_sunny_outlined),
     Tool('astrolabe', 'Astrolabio', Icons.blur_circular),
     Tool('astro', 'Astrologia', Icons.grain),
-    Tool('almanac', 'Almanacco', Icons.calendar_month),
+    Tool('almanac', 'Almanacco', Icons.calendar_month, hint: 'Santi, onomastici, Martirologio', builder: (c) => const AlmanacScreen()),
   ]),
 ];
 

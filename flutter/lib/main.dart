@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/capabilities.dart';
 import 'core/location.dart';
 import 'core/scope.dart';
@@ -46,6 +47,13 @@ class _GeoTrekAppState extends State<GeoTrekApp> {
         title: 'GeoTrek',
         debugShowCheckedModeBanner: false,
         theme: GT.theme(),
+        locale: const Locale('it'),
+        supportedLocales: const [Locale('it')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         home: Scaffold(
           body: IndexedStack(index: tab, children: pages),
           bottomNavigationBar: NavigationBar(
