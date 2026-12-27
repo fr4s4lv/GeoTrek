@@ -40,7 +40,7 @@ jobs:
       - name: Compila per Mac (Catalyst, senza firma)
         run: |
           xcodebuild -project GeoTrek.xcodeproj -scheme GeoTrek -configuration Release \
-            -destination 'platform=macOS,variant=Mac Catalyst' SUPPORTS_MACCATALYST=YES \
+            -destination 'platform=macOS,variant=Mac Catalyst' \
             DERIVED_DATA_PATH="$PWD/dd" -derivedDataPath "$PWD/dd" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 
