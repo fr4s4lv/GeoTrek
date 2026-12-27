@@ -57,7 +57,7 @@ class LevelScreen extends StatelessWidget {
           Center(child: SizedBox(width: 280, height: 280, child: CustomPaint(painter: _BubblePainter(t[0], t[1], level)))),
           const SizedBox(height: 12),
           Center(
-            child: Text(level ? 'In bolla' : 'Inclinazione ${num(t[0].abs() > t[1].abs() ? t[0].abs() : t[1].abs())}°',
+            child: Text(level ? 'In bolla' : 'Inclinazione ${fnum(t[0].abs() > t[1].abs() ? t[0].abs() : t[1].abs())}°',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: level ? GT.teal : GT.paper)),
           ),
           const SizedBox(height: 12),
@@ -107,8 +107,8 @@ class InclinometerScreen extends StatelessWidget {
         final t = e == null ? [0.0, 0.0] : tilt(e.x, e.y, e.z);
         final slope = m.tan(t[1].abs() * m.pi / 180) * 100;
         return skyScaffold('Inclinometro', [
-          Center(child: Text('${num(t[1].abs())}°', style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w700, color: GT.brass))),
-          Center(child: Text('pendenza ${num(slope, 0)} %', style: const TextStyle(fontSize: 18))),
+          Center(child: Text('${fnum(t[1].abs())}°', style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w700, color: GT.brass))),
+          Center(child: Text('pendenza ${fnum(slope, 0)} %', style: const TextStyle(fontSize: 18))),
           const SizedBox(height: 16),
           infoCard('Angoli', [
             kv('Beccheggio (avanti / indietro)', deg(t[1])),
@@ -185,7 +185,7 @@ class _MotionScreenState extends State<MotionScreen> {
     super.dispose();
   }
 
-  String _last(List<List<double>> s) => s[0].isEmpty ? '–' : 'X ${num(s[0].last, 2)}   Y ${num(s[1].last, 2)}   Z ${num(s[2].last, 2)}';
+  String _last(List<List<double>> s) => s[0].isEmpty ? '–' : 'X ${fnum(s[0].last, 2)}   Y ${fnum(s[1].last, 2)}   Z ${fnum(s[2].last, 2)}';
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +195,7 @@ class _MotionScreenState extends State<MotionScreen> {
         SizedBox(height: 130, child: CustomPaint(size: Size.infinite, painter: _Trace(acc, 20))),
         const SizedBox(height: 8),
         Text(_last(acc), style: const TextStyle(fontFamily: 'monospace')),
-        kv('Modulo', '${num(mag, 2)} m/s²  (${num(mag / 9.80665, 2)} g)'),
+        kv('Modulo', '${fnum(mag, 2)} m/s²  (${fnum(mag / 9.80665, 2)} g)'),
       ]),
       const SizedBox(height: 12),
       infoCard('Giroscopio (rad/s)', [

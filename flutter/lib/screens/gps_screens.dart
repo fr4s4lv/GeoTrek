@@ -65,7 +65,7 @@ class _SpeedScreenState extends State<SpeedScreen> {
   @override
   Widget build(BuildContext context) => skyScaffold('Tachimetro', [
         if (error != null) Padding(padding: const EdgeInsets.all(12), child: Text(error!, style: const TextStyle(color: GT.signal))),
-        Center(child: Text(num(conv(speed), 1), style: const TextStyle(fontSize: 88, fontWeight: FontWeight.w700, color: GT.brass))),
+        Center(child: Text(fnum(conv(speed), 1), style: const TextStyle(fontSize: 88, fontWeight: FontWeight.w700, color: GT.brass))),
         Center(child: Text(units[unit], style: const TextStyle(fontSize: 22))),
         const SizedBox(height: 12),
         Center(
@@ -77,10 +77,10 @@ class _SpeedScreenState extends State<SpeedScreen> {
         ),
         const SizedBox(height: 16),
         infoCard('Sessione', [
-          kv('Velocità massima', '${num(conv(maxSpeed), 1)} ${units[unit]}'),
-          kv('Velocità media', '${num(conv(samples == 0 ? 0 : sumSpeed / samples), 1)} ${units[unit]}'),
-          kv('Distanza', dist >= 1000 ? '${num(dist / 1000, 2)} km' : '${num(dist, 0)} m'),
-          if (last != null) kv('Precisione', '±${num(last!.accuracy, 0)} m'),
+          kv('Velocità massima', '${fnum(conv(maxSpeed), 1)} ${units[unit]}'),
+          kv('Velocità media', '${fnum(conv(samples == 0 ? 0 : sumSpeed / samples), 1)} ${units[unit]}'),
+          kv('Distanza', dist >= 1000 ? '${fnum(dist / 1000, 2)} km' : '${fnum(dist, 0)} m'),
+          if (last != null) kv('Precisione', '±${fnum(last!.accuracy, 0)} m'),
         ]),
         TextButton(
           onPressed: () => setState(() {
@@ -145,12 +145,12 @@ class _DistanceScreenState extends State<DistanceScreen> {
     final steps = (dist / 0.75).round();
     return skyScaffold('Distanza', [
       if (error != null) Padding(padding: const EdgeInsets.all(12), child: Text(error!, style: const TextStyle(color: GT.signal))),
-      Center(child: Text(dist >= 1000 ? num(dist / 1000, 2) : num(dist, 0), style: const TextStyle(fontSize: 80, fontWeight: FontWeight.w700, color: GT.brass))),
+      Center(child: Text(dist >= 1000 ? fnum(dist / 1000, 2) : fnum(dist, 0), style: const TextStyle(fontSize: 80, fontWeight: FontWeight.w700, color: GT.brass))),
       Center(child: Text(dist >= 1000 ? 'chilometri' : 'metri', style: const TextStyle(fontSize: 20))),
       const SizedBox(height: 16),
       infoCard('Percorso', [
         kv('Tempo', '${two(elapsed.inHours)}:${two(elapsed.inMinutes % 60)}:${two(elapsed.inSeconds % 60)}'),
-        kv('Velocità media', elapsed.inSeconds == 0 ? '–' : '${num(dist / elapsed.inSeconds * 3.6, 1)} km/h'),
+        kv('Velocità media', elapsed.inSeconds == 0 ? '–' : '${fnum(dist / elapsed.inSeconds * 3.6, 1)} km/h'),
         kv('Passi stimati (75 cm)', '$steps'),
       ]),
       const SizedBox(height: 12),

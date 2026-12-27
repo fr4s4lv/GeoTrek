@@ -26,7 +26,7 @@ class PlanetsScreen extends StatelessWidget {
               title: Text(pl.italian),
               subtitle: pos == null
                   ? const Text('Il nostro pianeta')
-                  : Text('mag ${num(pos.magnitude)} · ${num(pos.distanceAU, 2)} UA · '
+                  : Text('mag ${fnum(pos.magnitude)} · ${fnum(pos.distanceAU, 2)} UA · '
                       '${h!.alt > 0 ? 'sopra l\'orizzonte (${deg(h.alt, 0)} ${cardinal(h.az)})' : 'sotto l\'orizzonte'}'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlanetDetail(planet: pl))),
@@ -67,12 +67,12 @@ class PlanetDetail extends StatelessWidget {
             infoCard('Adesso a ${place.name}', [
               kv('Altezza', deg(h!.alt)),
               kv('Azimut', '${deg(h.az)} ${cardinal(h.az)}'),
-              kv('Magnitudine', num(pos.magnitude)),
-              kv('Distanza dalla Terra', '${num(pos.distanceAU, 3)} UA'),
-              kv('Distanza dal Sole', '${num(pos.sunDistanceAU, 3)} UA'),
+              kv('Magnitudine', fnum(pos.magnitude)),
+              kv('Distanza dalla Terra', '${fnum(pos.distanceAU, 3)} UA'),
+              kv('Distanza dal Sole', '${fnum(pos.sunDistanceAU, 3)} UA'),
               kv('Elongazione', '${deg(pos.elongation.abs())} ${pos.elongation >= 0 ? 'a est' : 'a ovest'} del Sole'),
-              kv('Fase illuminata', '${num(pos.illumination * 100, 0)} %'),
-              kv('Diametro apparente', '${num(pos.angularDiameter)}″'),
+              kv('Fase illuminata', '${fnum(pos.illumination * 100, 0)} %'),
+              kv('Diametro apparente', '${fnum(pos.angularDiameter)}″'),
               kv('Sorge / culmina / tramonta', '${hm(rs!.rise)} / ${hm(rs.transit)} / ${hm(rs.set)}'),
             ]),
             const SizedBox(height: 12),

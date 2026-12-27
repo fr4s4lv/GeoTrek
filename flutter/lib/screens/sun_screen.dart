@@ -31,7 +31,7 @@ class _SunScreenState extends State<SunScreen> {
       infoCard('Adesso a ${p.name}', [
         kv('Altezza', deg(apparent)),
         kv('Azimut', '${deg(h.az)} ${cardinal(h.az)}'),
-        kv('Ascensione retta', '${num(s.ra / 15, 2)} h'),
+        kv('Ascensione retta', '${fnum(s.ra / 15, 2)} h'),
         kv('Declinazione', deg(s.dec, 2)),
         kv(apparent > 0 ? 'Il Sole è' : 'Il Sole è', apparent > 0 ? 'sopra l\'orizzonte' : 'sotto l\'orizzonte'),
       ]),

@@ -130,7 +130,7 @@ class TonightScreen extends StatelessWidget {
       final pos = planetPosition(pl, jd);
       final h = horizontal(pos.ra, pos.dec, jd, p.lat, p.lon);
       rows.add(kv(pl.italian,
-          h.alt > 5 ? '${deg(h.alt, 0)} verso ${cardinal(h.az)} · mag ${num(pos.magnitude)}' : (h.alt > -2 ? 'bassa sull\'orizzonte' : 'non visibile')));
+          h.alt > 5 ? '${deg(h.alt, 0)} verso ${cardinal(h.az)} · mag ${fnum(pos.magnitude)}' : (h.alt > -2 ? 'bassa sull\'orizzonte' : 'non visibile')));
     }
     final next = ([...meteorShowers]..sort((a, b) => a.nextPeak(now).compareTo(b.nextPeak(now)))).first;
     final ecl = upcomingEclipses(now, p.lat, p.lon, years: 3);
@@ -138,7 +138,7 @@ class TonightScreen extends StatelessWidget {
       infoCard('${dateLabel(now)} a ${p.name}', [
         kv('Tramonto del Sole', hm(sun.set)),
         kv('Riferimento: ore', hm(evening)),
-        kv('Luna', '${ms.name}, ${num(ms.illumination * 100, 0)} %'),
+        kv('Luna', '${ms.name}, ${fnum(ms.illumination * 100, 0)} %'),
         kv('Altezza della Luna', mh.alt > 0 ? '${deg(mh.alt, 0)} verso ${cardinal(mh.az)}' : 'sotto l\'orizzonte'),
       ]),
       const SizedBox(height: 12),

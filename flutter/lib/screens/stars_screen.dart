@@ -62,7 +62,7 @@ String raText(double deg) {
     hh = (hh + 1) % 24;
     mm = 0;
   }
-  return '${hh}h ${num(mm)}m';
+  return '${hh}h ${fnum(mm)}m';
 }
 
 String decText(double d) {
@@ -73,7 +73,7 @@ String decText(double d) {
     dd++;
     mm = 0;
   }
-  return '${d < 0 ? '−' : '+'}$dd° ${num(mm)}′';
+  return '${d < 0 ? '−' : '+'}$dd° ${fnum(mm)}′';
 }
 
 String norm(String s) => s
@@ -138,7 +138,7 @@ class _StarListState extends State<_StarList> {
             final s = list[i];
             return ListTile(
               title: Text(s.name),
-              subtitle: Text('${s.designation} · mag ${num(s.mag, 2)}'),
+              subtitle: Text('${s.designation} · mag ${fnum(s.mag, 2)}'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => StarDetail(s, widget.d))),
             );
@@ -164,7 +164,7 @@ class StarDetail extends StatelessWidget {
       infoCard('Dati', [
         kv('Designazione', s.designation),
         kv('Costellazione', con?.italian ?? s.con),
-        kv('Magnitudine', num(s.mag, 2)),
+        kv('Magnitudine', fnum(s.mag, 2)),
         kv('Ascensione retta (J2000)', raText(s.ra)),
         kv('Declinazione (J2000)', decText(s.dec)),
       ]),
