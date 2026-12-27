@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/barometer_screens.dart';
 import '../screens/motion_screens.dart';
 import '../screens/gps_screens.dart';
 import '../screens/coords_screen.dart';
@@ -35,8 +36,8 @@ Widget _todo(String t) => TodoScreen(title: t);
 /// Stessi gruppi della scheda Strumenti iOS. `builder` nullo = non ancora portato.
 final List<ToolGroup> toolGroups = [
   ToolGroup('Altezza e tempo', const Color(0xFFC9A34A), [
-    Tool('baro', 'Barometro', Icons.speed, hint: 'Pressione e tendenza', need: Need.barometer),
-    Tool('weather', 'Previsione dal barometro', Icons.thunderstorm, hint: 'Tendenza del tempo', need: Need.barometer),
+    Tool('baro', 'Barometro', Icons.speed, hint: 'Sensore o dati da internet', builder: (c) => const BarometerScreen()),
+    Tool('weather', 'Previsione dal barometro', Icons.thunderstorm, hint: 'Tendenza del tempo', builder: (c) => const WeatherOutlookScreen()),
   ]),
   ToolGroup('Orientamento', const Color(0xFF298580), [
     Tool('find', 'Ritrova', Icons.explore, hint: 'Torna a un punto', need: Need.location),

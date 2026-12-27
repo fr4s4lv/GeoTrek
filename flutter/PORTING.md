@@ -11,4 +11,5 @@
 - [x] Planetario base: stelle colorate, costellazioni, Via Lattea, Sole/Luna/pianeti, orizzonte, zoom e trascinamento (restano: tavole illustrate, sensori, realismo avanzato, nomi)
 - [x] Formati di coordinate (UTM, MGRS, Plus Code, Maidenhead) ed Emergenza
 - [x] Livella, inclinometro, accelerometro e giroscopio, tachimetro, distanza
-- [ ] Barometro (sensore o Open-Meteo), Ritrova, ISS, Luna (mappa), Percorso, Punti, Cronologia
+- [x] Barometro (sensore o Open-Meteo, 7 unità) e previsione dalla tendenza
+- [ ] Ritrova, ISS, Luna (mappa), Percorso, Punti, Cronologia
