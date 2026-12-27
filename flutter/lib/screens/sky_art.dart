@@ -78,7 +78,7 @@ void drawSkyArt(Canvas canvas, Size size, ArtData data, SkySnapshot snap,
         dst.add(o);
       }
       if (!ok) continue;
-      final (x1, y1) = src[0], (x2, y2) = src[1], (x3, y3) = src[2];
+      final x1 = src[0].$1, y1 = src[0].$2, x2 = src[1].$1, y2 = src[1].$2, x3 = src[2].$1, y3 = src[2].$2;
       final det = x1 * (y2 - y3) - y1 * (x2 - x3) + (x2 * y3 - x3 * y2);
       if (det.abs() < 1e-6) continue;
       (double, double, double) solve(double v1, double v2, double v3) => (
