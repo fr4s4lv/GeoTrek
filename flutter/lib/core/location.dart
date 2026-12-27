@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 class Place extends ChangeNotifier {
   double lat = 41.9028; // Roma, finché non arriva una posizione
   double lon = 12.4964;
+  double alt = 0;
+  double? accuracy;
   String name = 'Roma';
   bool manual = false;
   bool fixed = false;
@@ -44,6 +46,8 @@ class Place extends ChangeNotifier {
       ).timeout(const Duration(seconds: 12));
       lat = pos.latitude;
       lon = pos.longitude;
+      alt = pos.altitude;
+      accuracy = pos.accuracy;
       name = 'Posizione attuale';
       fixed = true;
       await _save();

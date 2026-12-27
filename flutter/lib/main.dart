@@ -3,9 +3,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/capabilities.dart';
 import 'core/location.dart';
 import 'core/scope.dart';
+import 'core/store.dart';
+import 'screens/places_screens.dart';
 import 'core/theme.dart';
 import 'screens/home_screen.dart';
-import 'screens/todo_screen.dart';
 import 'screens/tools_screen.dart';
 
 void main() {
@@ -22,6 +23,7 @@ class GeoTrekApp extends StatefulWidget {
 class _GeoTrekAppState extends State<GeoTrekApp> {
   final caps = Capabilities();
   final place = Place();
+  final store = Store();
   int tab = 0;
 
   @override
@@ -29,20 +31,22 @@ class _GeoTrekAppState extends State<GeoTrekApp> {
     super.initState();
     place.load().then((_) => place.useDevice());
     caps.detect();
+    store.load();
   }
 
   @override
   Widget build(BuildContext context) {
     const pages = <Widget>[
       HomeScreen(),
-      TodoScreen(title: 'Percorso'),
+      TrackScreen(),
       ToolsScreen(),
-      TodoScreen(title: 'Punti'),
-      TodoScreen(title: 'Cronologia'),
+      PlacesScreen(),
+      HistoryScreen(),
     ];
     return AppScope(
       caps: caps,
       place: place,
+      store: store,
       child: MaterialApp(
         title: 'GeoTrek',
         debugShowCheckedModeBanner: false,

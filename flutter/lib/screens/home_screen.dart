@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/scope.dart';
 import '../core/theme.dart';
+import 'places_screens.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -35,6 +36,16 @@ class HomeScreen extends StatelessWidget {
                             onPressed: p.useDevice,
                             icon: const Icon(Icons.my_location),
                             label: const Text('Usa la posizione del dispositivo'),
+                          ),
+                          FilledButton.icon(
+                            onPressed: () => savePlaceDialog(context),
+                            icon: const Icon(Icons.add_location_alt),
+                            label: const Text('Salva posizione'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => recordLog(context),
+                            icon: const Icon(Icons.history),
+                            label: const Text('Registra'),
                           ),
                           OutlinedButton.icon(
                             onPressed: () => _editManual(context, p),

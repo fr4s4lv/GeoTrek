@@ -12,4 +12,5 @@
 - [x] Formati di coordinate (UTM, MGRS, Plus Code, Maidenhead) ed Emergenza
 - [x] Livella, inclinometro, accelerometro e giroscopio, tachimetro, distanza
 - [x] Barometro (sensore o Open-Meteo, 7 unità) e previsione dalla tendenza
-- [ ] Ritrova, ISS, Luna (mappa), Percorso, Punti, Cronologia
+- [x] Punti salvati, Cronologia (CSV), Ritrova (freccia con bussola), Percorso (registrazione, salita/discesa, GPX)
+- [ ] ISS, Luna (mappa e crateri), sestante, astrolabio, meridiana, astrologia, metro, impostazioni, crediti

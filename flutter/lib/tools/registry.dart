@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/places_screens.dart';
 import '../screens/barometer_screens.dart';
 import '../screens/motion_screens.dart';
 import '../screens/gps_screens.dart';
@@ -40,7 +41,7 @@ final List<ToolGroup> toolGroups = [
     Tool('weather', 'Previsione dal barometro', Icons.thunderstorm, hint: 'Tendenza del tempo', builder: (c) => const WeatherOutlookScreen()),
   ]),
   ToolGroup('Orientamento', const Color(0xFF298580), [
-    Tool('find', 'Ritrova', Icons.explore, hint: 'Torna a un punto', need: Need.location),
+    Tool('find', 'Ritrova', Icons.explore, hint: 'Torna a un punto salvato', builder: (c) => const FindScreen()),
     Tool('coords', 'Formati di coordinate', Icons.place, hint: 'UTM, MGRS, Plus Code', builder: (c) => const CoordsScreen()),
     Tool('distance', 'Distanza', Icons.directions_walk, hint: 'Con GPS', need: Need.location, builder: (c) => const DistanceScreen()),
   ]),
