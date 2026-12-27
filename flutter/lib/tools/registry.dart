@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/stars_screen.dart';
 import '../screens/planetarium_screen.dart';
 import '../screens/sun_screen.dart';
 import '../screens/moon_screen.dart';
@@ -50,7 +51,7 @@ final List<ToolGroup> toolGroups = [
   ]),
   ToolGroup('Cielo', const Color(0xFF4F6DB3), [
     Tool('moon', 'Luna', Icons.nightlight_round, hint: 'Fasi, orari, prossime fasi', builder: (c) => const MoonScreen()),
-    Tool('stars', 'Stelle e costellazioni', Icons.auto_awesome, hint: '88 costellazioni'),
+    Tool('stars', 'Stelle e costellazioni', Icons.auto_awesome, hint: '88 costellazioni, 247 stelle', builder: (c) => const StarsHubScreen()),
     Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, hint: 'Pianeti, Luna, ISS'),
     Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo'),
     Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
