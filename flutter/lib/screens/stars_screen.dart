@@ -7,6 +7,7 @@ import '../core/scope.dart';
 import '../core/theme.dart';
 import 'sky_common.dart';
 import 'stars_extra.dart';
+import 'art_cards.dart';
 
 class StarInfo {
   final String id, name, designation, con, etymology, story;
@@ -252,7 +253,10 @@ class ConDetail extends StatelessWidget {
         const SizedBox(height: 12),
         infoCard('Nel cielo', [Text(st['visible'] as String, style: const TextStyle(height: 1.45))]),
       ],
+      ConMapCard(c),
+      ConArtCards(c),
       LongTexts(c.id),
+      HistoricCards(id: c.id, name: c.italian),
     ]);
   }
 }

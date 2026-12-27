@@ -6,6 +6,7 @@ import '../core/astro.dart';
 import '../core/theme.dart';
 import 'sky_common.dart';
 import 'stars_screen.dart';
+import 'art_cards.dart';
 
 // ---------------------------------------------------------------- Catalogo IAU
 
@@ -206,7 +207,7 @@ class _AncientDetail extends StatelessWidget {
             if (map != null) ...[
               const SizedBox(height: 12),
               infoCard('Dove si trovava', [
-                AspectRatio(aspectRatio: 1, child: CustomPaint(painter: _ChartPainter(map))),
+                AspectRatio(aspectRatio: 1, child: CustomPaint(painter: ChartPainter(map))),
                 const SizedBox(height: 6),
                 Text(a['where'] as String),
                 const Text('Il cerchio rosso indica la zona occupata dalla costellazione; le linee dorate sono i confini delle costellazioni moderne.', style: TextStyle(color: Colors.white54, fontSize: 11)),
@@ -215,21 +216,25 @@ class _AncientDetail extends StatelessWidget {
             const SizedBox(height: 12),
             infoCard('Storia', [Text(a['story'] as String)]),
             const SizedBox(height: 12),
-            infoCard('Bayer, Uranometria (1603)', [Text(a['bayer'] as String)]),
+            if (a['hev'] == true) ArtCard(title: 'Incisione di Hevelius (1690)', files: [('ancient_${a['id']}.png', a['italian'] as String)], note: 'Dalla «Firmamentum Sobiescianum» di Johannes Hevelius, atlante pubblicato postumo nel 1690.'),
+            ArtCard(title: 'Bayer, Uranometria (1603)', files: [('bayer_${a['id']}.jpg', 'Bayer · ${a['italian']}')], note: a['bayer'] as String, always: true, textOnlyIfMissing: true),
+            HistoricCards(id: a['id'] as String, name: a['italian'] as String, ancient: true),
           ]);
         },
       );
 }
 
-class _ChartPainter extends CustomPainter {
+class ChartPainter extends CustomPainter {
   final Map<String, dynamic> d;
-  _ChartPainter(this.d);
+  final double? fieldOverride;
+  final double labelMax;
+  ChartPainter(this.d, {this.fieldOverride, this.labelMax = 4.2});
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = d['c'] as List;
     final ra0 = (c[0] as num).toDouble() * rad, de0 = (c[1] as num).toDouble() * rad;
-    final field = ((d['w'] ?? 30) as num).toDouble();
+    final field = fieldOverride ?? ((d['w'] ?? 30) as num).toDouble();
     final half = size.width / 2;
     final scale = half / (2 * m.tan(field * rad / 4));
     final ctr = size.center(Offset.zero);
@@ -267,7 +272,7 @@ class _ChartPainter extends CustomPainter {
       if (mag > 6.0) continue;
       final p = pt(s[0] as num, s[1] as num);
       canvas.drawCircle(p, m.max(0.8, 3.6 - 0.5 * mag), Paint()..color = Colors.white);
-      if (s.length > 3 && mag <= 4.2) {
+      if (s.length > 3 && s[3].toString().isNotEmpty && mag <= labelMax) {
         tp.text = TextSpan(text: s[3].toString(), style: const TextStyle(fontSize: 9, color: Colors.white70));
         tp.layout();
         tp.paint(canvas, p + const Offset(4, -5));
@@ -289,7 +294,7 @@ class _ChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ChartPainter o) => false;
+  bool shouldRepaint(ChartPainter o) => false;
 }
 
 // ------------------------------------------------- Schede lunghe delle costellazioni

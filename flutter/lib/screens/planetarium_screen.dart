@@ -1,7 +1,9 @@
 import 'dart:math' as m;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import '../core/art.dart';
 import '../core/astro.dart';
+import 'sky_art.dart';
 import '../core/moon.dart';
 import '../core/planets.dart';
 import '../core/scope.dart';
@@ -53,6 +55,8 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
   DateTime when = DateTime.now();
   bool live = true;
   bool lines = true, milky = true, labels = true;
+  int artMode = 0, artStyle = 0;
+  ArtData? artData;
   double _fov0 = 90;
 
   @override
@@ -60,6 +64,8 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
     super.initState();
     SkyDataLoader.shared.addListener(_refresh);
     SkyDataLoader.shared.bootstrap();
+    ArtCache.shared.addListener(_refresh);
+    ArtData.load().then((d) => mounted ? setState(() => artData = d) : null);
   }
 
   void _refresh() {
@@ -69,6 +75,7 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
   @override
   void dispose() {
     SkyDataLoader.shared.removeListener(_refresh);
+    ArtCache.shared.removeListener(_refresh);
     super.dispose();
   }
 
@@ -86,6 +93,11 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
               if (v == 'lines') lines = !lines;
               if (v == 'milky') milky = !milky;
               if (v == 'labels') labels = !labels;
+              if (v == 'art0') artMode = 0;
+              if (v == 'art1') artMode = 1;
+              if (v == 'art2') artMode = 2;
+              if (v == 'style0') artStyle = 0;
+              if (v == 'style1') artStyle = 1;
               if (v == 'now') {
                 when = DateTime.now();
                 live = true;
@@ -96,6 +108,13 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
               CheckedPopupMenuItem(value: 'lines', checked: lines, child: const Text('Linee delle costellazioni')),
               CheckedPopupMenuItem(value: 'milky', checked: milky, child: const Text('Via Lattea')),
               CheckedPopupMenuItem(value: 'labels', checked: labels, child: const Text('Nomi')),
+              const PopupMenuDivider(),
+              CheckedPopupMenuItem(value: 'art0', checked: artMode == 0, child: const Text('Immagini: spente')),
+              CheckedPopupMenuItem(value: 'art1', checked: artMode == 1, child: const Text('Immagini: al puntamento')),
+              CheckedPopupMenuItem(value: 'art2', checked: artMode == 2, child: const Text('Immagini: tutte')),
+              CheckedPopupMenuItem(value: 'style0', checked: artStyle == 0, child: const Text('Stile: atlante celeste')),
+              CheckedPopupMenuItem(value: 'style1', checked: artStyle == 1, child: const Text('Stile: Hevelius (1690)')),
+              const PopupMenuDivider(),
               const PopupMenuItem(value: 'now', child: Text('Torna a adesso')),
               const PopupMenuItem(value: 'reload', child: Text('Riscarica il catalogo')),
             ],
@@ -130,6 +149,9 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
                     lines: lines,
                     milky: milky,
                     labels: labels,
+                    art: artData,
+                    artMode: artMode,
+                    artStyle: artStyle,
                   ),
                 ),
               ),
@@ -179,7 +201,12 @@ class _SkyPainter extends CustomPainter {
   final DateTime when;
   final double lat, lon, az, alt, fov;
   final bool lines, milky, labels;
+  final ArtData? art;
+  final int artMode, artStyle;
   _SkyPainter({
+    this.art,
+    this.artMode = 0,
+    this.artStyle = 0,
     required this.snap,
     required this.when,
     required this.lat,
@@ -249,6 +276,14 @@ class _SkyPainter extends CustomPainter {
         path.close();
         canvas.drawPath(path, paint);
       }
+    }
+
+    // tavole illustrate (atlante o Hevelius), sotto linee e stelle
+    if (artMode > 0 && art != null) {
+      drawSkyArt(canvas, size, art!, snap, mode: artMode, style: artStyle, opacity: 0.45, project: (ra, dec) {
+        final h = horRaDec(ra, dec);
+        return proj.project(h[0], h[1], h[2]);
+      });
     }
 
     // linee delle costellazioni

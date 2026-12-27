@@ -24,6 +24,7 @@ class SkySnapshot {
   List<SkyStar> stars = [];
   List<List<SkyPoint>> constellationLines = [];
   List<List<SkyPoint>> milkyWay = [];
+  Map<int, SkyPoint> hip = {}; // posizione per numero Hipparcos (ancoraggio delle immagini)
   bool get isEmpty => stars.isEmpty;
 }
 
@@ -129,6 +130,8 @@ SkySnapshot _parse(String dir) {
     final p = _point((f['geometry'] ?? {})['coordinates']);
     if (mag == null || p == null) continue;
     stars.add(SkyStar(p.ra, p.dec, mag, _num(props['bv']) ?? 0.6));
+    final id = _num(f['id']);
+    if (id != null) snap.hip[id.toInt()] = p;
   }
   stars.sort((a, b) => a.mag.compareTo(b.mag));
   snap.stars = stars;

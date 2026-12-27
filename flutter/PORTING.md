@@ -22,3 +22,7 @@
 - [x] Globo lunare (sfera texturizzata, rotazione, illuminazione di fase)
 - [x] Catalogo IAU (664 nomi), costellazioni antiche con mappa, schede lunghe delle 88 costellazioni (mito, storia, letteratura, astronomia, oggetti)
 - [ ] Zoom sulle fasi, metro (richiede LiDAR/AR)
+
+## Immagini
+Le immagini (cartella `GeoTrek/Art`, circa 178 MB) non sono duplicate nel repository: il workflow le copia in `flutter/assets/art/` prima della build.
+Sono usate nelle schede delle costellazioni (carte IAU, fotografie, carte dettagliate, Bayer, Hevelius, Jamieson), nelle costellazioni antiche e nel planetario (tavole d'atlante e Hevelius ancorato alle stelle, menu regolazioni).
