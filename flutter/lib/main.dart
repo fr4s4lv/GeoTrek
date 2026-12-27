@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'core/capabilities.dart';
+import 'core/location.dart';
+import 'core/scope.dart';
+import 'core/theme.dart';
+import 'screens/home_screen.dart';
+import 'screens/todo_screen.dart';
+import 'screens/tools_screen.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const GeoTrekApp());
+}
+
+class GeoTrekApp extends StatefulWidget {
+  const GeoTrekApp({super.key});
+  @override
+  State<GeoTrekApp> createState() => _GeoTrekAppState();
+}
+
+class _GeoTrekAppState extends State<GeoTrekApp> {
+  final caps = Capabilities();
+  final place = Place();
+  int tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    place.load().then((_) => place.useDevice());
+    caps.detect();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const pages = <Widget>[
+      HomeScreen(),
+      TodoScreen(title: 'Percorso'),
+      ToolsScreen(),
+      TodoScreen(title: 'Punti'),
+      TodoScreen(title: 'Cronologia'),
+    ];
+    return AppScope(
+      caps: caps,
+      place: place,
+      child: MaterialApp(
+        title: 'GeoTrek',
+        debugShowCheckedModeBanner: false,
+        theme: GT.theme(),
+        home: Scaffold(
+          body: IndexedStack(index: tab, children: pages),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: tab,
+            onDestinationSelected: (i) => setState(() => tab = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.explore), label: 'Home'),
+              NavigationDestination(icon: Icon(Icons.hiking), label: 'Percorso'),
+              NavigationDestination(icon: Icon(Icons.build), label: 'Strumenti'),
+              NavigationDestination(icon: Icon(Icons.place), label: 'Punti'),
+              NavigationDestination(icon: Icon(Icons.history), label: 'Cronologia'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

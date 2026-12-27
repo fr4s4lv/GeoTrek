@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import '../core/capabilities.dart';
+import 'units.dart';
+import '../screens/todo_screen.dart';
+
+class Tool {
+  final String id, title, hint;
+  final IconData icon;
+  final Need need;
+  final Widget Function(BuildContext)? builder;
+  const Tool(this.id, this.title, this.icon,
+      {this.hint = '', this.need = Need.none, this.builder});
+}
+
+class ToolGroup {
+  final String title;
+  final Color tint;
+  final List<Tool> tools;
+  const ToolGroup(this.title, this.tint, this.tools);
+}
+
+Widget _todo(String t) => TodoScreen(title: t);
+
+/// Stessi gruppi della scheda Strumenti iOS. `builder` nullo = non ancora portato.
+final List<ToolGroup> toolGroups = [
+  ToolGroup('Altezza e tempo', const Color(0xFFC9A34A), [
+    Tool('baro', 'Barometro', Icons.speed, hint: 'Pressione e tendenza', need: Need.barometer),
+    Tool('weather', 'Previsione dal barometro', Icons.thunderstorm, hint: 'Tendenza del tempo', need: Need.barometer),
+  ]),
+  ToolGroup('Orientamento', const Color(0xFF298580), [
+    Tool('find', 'Ritrova', Icons.explore, hint: 'Torna a un punto', need: Need.location),
+    Tool('coords', 'Formati di coordinate', Icons.place, hint: 'UTM, MGRS, Plus Code'),
+    Tool('distance', 'Distanza', Icons.directions_walk, hint: 'Con GPS', need: Need.location),
+  ]),
+  ToolGroup('Movimento', const Color(0xFFB5703A), [
+    Tool('speed', 'Tachimetro', Icons.speed, need: Need.location),
+    Tool('sos', 'Emergenza', Icons.medical_services, hint: 'Coordinate da comunicare', need: Need.location),
+    Tool('accel', 'Accelerometro e giroscopio', Icons.show_chart, need: Need.accelerometer),
+  ]),
+  ToolGroup('Misure', const Color(0xFF6B8E5A), [
+    Tool('level', 'Livella', Icons.straighten, need: Need.accelerometer),
+    Tool('incl', 'Inclinometro', Icons.architecture, need: Need.accelerometer),
+    Tool('measure', 'Metro', Icons.square_foot, hint: 'Richiede LiDAR/AR', need: Need.none),
+    Tool('units', 'Convertitore', Icons.swap_horiz, builder: (c) => const UnitsScreen()),
+  ]),
+  ToolGroup('Cielo', const Color(0xFF4F6DB3), [
+    Tool('moon', 'Luna', Icons.nightlight_round, hint: 'Fasi, mappa e crateri'),
+    Tool('stars', 'Stelle e costellazioni', Icons.auto_awesome, hint: '88 costellazioni'),
+    Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, hint: 'Pianeti, Luna, ISS'),
+    Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo'),
+    Tool('sun', 'Sole', Icons.wb_sunny),
+    Tool('planets', 'Pianeti', Icons.public),
+    Tool('planetarium', 'Planetario', Icons.stars),
+    Tool('sextant', 'Sestante', Icons.my_location, need: Need.accelerometer),
+  ]),
+  ToolGroup('Tradizione', const Color(0xFF8A5A8E), [
+    Tool('sundial', 'Meridiana', Icons.wb_sunny_outlined),
+    Tool('astrolabe', 'Astrolabio', Icons.blur_circular),
+    Tool('astro', 'Astrologia', Icons.grain),
+    Tool('almanac', 'Almanacco', Icons.calendar_month),
+  ]),
+];
+
+Widget screenFor(BuildContext c, Tool t) => t.builder != null ? t.builder!(c) : _todo(t.title);
