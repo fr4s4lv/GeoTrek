@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/planetarium_screen.dart';
 import '../screens/sun_screen.dart';
 import '../screens/moon_screen.dart';
 import '../screens/planets_screen.dart';
@@ -54,7 +55,7 @@ final List<ToolGroup> toolGroups = [
     Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo'),
     Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
     Tool('planets', 'Pianeti', Icons.public, hint: 'Posizioni, dati e storia', builder: (c) => const PlanetsScreen()),
-    Tool('planetarium', 'Planetario', Icons.stars),
+    Tool('planetarium', 'Planetario', Icons.stars, hint: 'Stelle, costellazioni, Via Lattea', builder: (c) => const PlanetariumScreen()),
     Tool('sextant', 'Sestante', Icons.my_location, need: Need.accelerometer),
   ]),
   ToolGroup('Tradizione', const Color(0xFF8A5A8E), [
