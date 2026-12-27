@@ -35,12 +35,14 @@ struct GeoTrekWidgetView: View {
     var body: some View {
         if let s = entry.snapshot {
             switch family {
+            #if !targetEnvironment(macCatalyst)
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.place ?? "GeoTrek").font(.headline).lineLimit(1)
                     if let a = s.altitude { Label("\(Int(a.rounded())) m", systemImage: "mountain.2") }
                     if let p = s.pressure { Label("\(Int(p.rounded())) hPa", systemImage: "gauge") }
                 }
+            #endif
             case .systemMedium:
                 HStack(spacing: 18) {
                     block("Quota", s.altitude.map { "\(Int($0.rounded())) m" }, "mountain.2")
@@ -85,7 +87,11 @@ struct GeoTrekWidget: Widget {
         }
         .configurationDisplayName("GeoTrek")
         .description("Quota, pressione e luogo dell'ultima rilevazione.")
+        #if targetEnvironment(macCatalyst)
+        .supportedFamilies([.systemSmall, .systemMedium])
+        #else
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+        #endif
     }
 }
 
