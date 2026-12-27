@@ -14,4 +14,5 @@
 - [x] Barometro (sensore o Open-Meteo, 7 unità) e previsione dalla tendenza
 - [x] Punti salvati, Cronologia (CSV), Ritrova (freccia con bussola), Percorso (registrazione, salita/discesa, GPX)
 - [x] ISS (passaggi da CelesTrak)
-- [ ] Luna (mappa e crateri), sestante, astrolabio, meridiana, astrologia, metro, impostazioni, crediti
+- [x] Sestante (senza immagine della fotocamera) e Meridiana con bussola
+- [ ] Luna (mappa e crateri), astrolabio, astrologia, metro (richiede LiDAR/AR), impostazioni, crediti

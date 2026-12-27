@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import '../core/compass.dart';
 import '../core/coords.dart';
 import '../core/fmt.dart';
 import '../core/geo.dart';
@@ -165,8 +166,7 @@ class FindScreen extends StatefulWidget {
 
 class _FindScreenState extends State<FindScreen> {
   SavedPlace? target;
-  double? heading; // gradi dal nord, dalla bussola
-  StreamSubscription? sub;
+  final compass = Compass();
   Position? gps;
   StreamSubscription<Position>? gpsSub;
 
@@ -174,11 +174,10 @@ class _FindScreenState extends State<FindScreen> {
   void initState() {
     super.initState();
     target = widget.target;
-    sub = magnetometerEventStream(samplingPeriod: SensorInterval.uiInterval).listen((e) {
-      // bussola con il dispositivo in piano: nord = atan2(x, y)
-      final h = (m.atan2(-e.x, e.y) * 180 / m.pi + 360) % 360;
-      if (mounted) setState(() => heading = heading == null ? h : (heading! + ((h - heading! + 540) % 360 - 180) * 0.2 + 360) % 360);
-    }, onError: (_) {});
+    compass.start();
+    compass.addListener(() {
+      if (mounted) setState(() {});
+    });
     gpsSub = Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.best, distanceFilter: 2)).listen((p) {
       if (mounted) setState(() => gps = p);
     }, onError: (_) {});
@@ -186,7 +185,7 @@ class _FindScreenState extends State<FindScreen> {
 
   @override
   void dispose() {
-    sub?.cancel();
+    compass.dispose();
     gpsSub?.cancel();
     super.dispose();
   }
@@ -206,7 +205,8 @@ class _FindScreenState extends State<FindScreen> {
     }
     final d = distanceM(la, lo, t.lat, t.lon);
     final b = bearingDeg(la, lo, t.lat, t.lon);
-    final rel = heading == null ? b : (b - heading! + 360) % 360;
+    final heading = compass.heading;
+    final rel = heading == null ? b : (b - heading + 360) % 360;
     return skyScaffold('Ritrova: ${t.name}', [
       Center(
         child: SizedBox(

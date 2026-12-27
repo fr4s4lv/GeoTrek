@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/sextant_screen.dart';
+import '../screens/sundial_screen.dart';
 import '../screens/places_screens.dart';
 import '../screens/barometer_screens.dart';
 import '../screens/motion_screens.dart';
@@ -65,10 +67,10 @@ final List<ToolGroup> toolGroups = [
     Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
     Tool('planets', 'Pianeti', Icons.public, hint: 'Posizioni, dati e storia', builder: (c) => const PlanetsScreen()),
     Tool('planetarium', 'Planetario', Icons.stars, hint: 'Stelle, costellazioni, Via Lattea', builder: (c) => const PlanetariumScreen()),
-    Tool('sextant', 'Sestante', Icons.my_location, need: Need.accelerometer),
+    Tool('sextant', 'Sestante', Icons.my_location, hint: 'Altezza degli astri', need: Need.magnetometer, builder: (c) => const SextantScreen()),
   ]),
   ToolGroup('Tradizione', const Color(0xFF8A5A8E), [
-    Tool('sundial', 'Meridiana', Icons.wb_sunny_outlined),
+    Tool('sundial', 'Meridiana', Icons.wb_sunny_outlined, hint: 'Ombra e orientamento', builder: (c) => const SundialScreen()),
     Tool('astrolabe', 'Astrolabio', Icons.blur_circular),
     Tool('astro', 'Astrologia', Icons.grain),
     Tool('almanac', 'Almanacco', Icons.calendar_month, hint: 'Santi, onomastici, Martirologio', builder: (c) => const AlmanacScreen()),
