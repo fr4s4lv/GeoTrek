@@ -8,7 +8,8 @@ import 'sky_common.dart';
 
 class MoonPhasePainter extends CustomPainter {
   final double elongation;
-  MoonPhasePainter(this.elongation);
+  final bool flip; // emisfero sud: il disco appare capovolto
+  MoonPhasePainter(this.elongation, {this.flip = false});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -16,28 +17,31 @@ class MoonPhasePainter extends CustomPainter {
     final c = Offset(size.width / 2, size.height / 2);
     final lit = Paint()..color = const Color(0xFFEDE6D0);
     final dark = Paint()..color = const Color(0xFF1B2330);
-    canvas.drawCircle(c, r, dark);
-    // k = fase: 0 nuova … 0,5 primo quarto … 1 piena … 1,5 ultimo quarto
-    final k = elongation / 180;
+    final circle = Rect.fromCircle(center: c, radius: r);
+    canvas.save();
+    if (flip) {
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+    canvas.clipPath(Path()..addOval(circle));
+    canvas.drawRect(circle, dark);
     final waxing = elongation < 180;
-    final f = waxing ? k : 2 - k; // 0..1 illuminazione crescente, poi calante
-    final term = m.cos(f * m.pi); // 1 nuova, 0 quarto, -1 piena (posizione del terminatore)
-    final path = Path();
-    // semicerchio illuminato: destra se crescente (emisfero nord), sinistra se calante
-    final sign = waxing ? 1.0 : -1.0;
-    path.moveTo(c.dx, c.dy - r);
-    path.arcToPoint(Offset(c.dx, c.dy + r), radius: Radius.circular(r), clockwise: waxing);
-    // terminatore: semiellisse con semiasse orizzontale r*|term|
+    // mezzo disco illuminato: a destra se crescente, a sinistra se calante
+    canvas.drawRect(
+      waxing ? Rect.fromLTRB(c.dx, c.dy - r, c.dx + r, c.dy + r) : Rect.fromLTRB(c.dx - r, c.dy - r, c.dx, c.dy + r),
+      lit,
+    );
+    // terminatore: ellisse con semiasse r*|cos(fase)|
+    final phase = (waxing ? elongation : 360 - elongation) / 180 * m.pi; // 0 nuova … pi piena
+    final term = m.cos(phase); // >0 = spicchio (ellisse scura), <0 = gibbosa (ellisse chiara)
     final rx = r * term.abs();
-    final towardLit = term > 0 ? !waxing : waxing; // curva verso il lato illuminato o opposto
-    path.arcToPoint(Offset(c.dx, c.dy - r), radius: Radius.elliptical(rx, r), clockwise: towardLit == waxing ? waxing : !waxing);
-    canvas.drawPath(path, lit);
+    canvas.drawOval(Rect.fromCenter(center: c, width: rx * 2, height: r * 2), term > 0 ? dark : lit);
+    canvas.restore();
     canvas.drawCircle(c, r, Paint()..style = PaintingStyle.stroke..color = Colors.white24);
-    if (sign == 0) return;
   }
 
   @override
-  bool shouldRepaint(MoonPhasePainter o) => o.elongation != elongation;
+  bool shouldRepaint(MoonPhasePainter o) => o.elongation != elongation || o.flip != flip;
 }
 
 class MoonScreen extends StatelessWidget {
@@ -55,7 +59,7 @@ class MoonScreen extends StatelessWidget {
     final phases = upcomingPhases(now);
     return skyScaffold('Luna', [
       Center(
-        child: SizedBox(width: 200, height: 200, child: CustomPaint(painter: MoonPhasePainter(st.elongation))),
+        child: SizedBox(width: 200, height: 200, child: CustomPaint(painter: MoonPhasePainter(st.elongation, flip: p.lat < 0))),
       ),
       const SizedBox(height: 12),
       Center(child: Text(st.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600))),
