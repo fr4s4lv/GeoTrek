@@ -10,4 +10,5 @@
 - [x] Stelle (247 con nome, etimologia, storia) e 88 costellazioni con mito (restano: catalogo IAU, costellazioni antiche, testi lunghi)
 - [x] Planetario base: stelle colorate, costellazioni, Via Lattea, Sole/Luna/pianeti, orizzonte, zoom e trascinamento (restano: tavole illustrate, sensori, realismo avanzato, nomi)
 - [x] Formati di coordinate (UTM, MGRS, Plus Code, Maidenhead) ed Emergenza
-- [ ] Barometro (sensore o Open-Meteo), livella, accelerometro, tachimetro, distanza, Ritrova, ISS, Luna (mappa), Percorso, Punti, Cronologia
+- [x] Livella, inclinometro, accelerometro e giroscopio, tachimetro, distanza
+- [ ] Barometro (sensore o Open-Meteo), Ritrova, ISS, Luna (mappa), Percorso, Punti, Cronologia

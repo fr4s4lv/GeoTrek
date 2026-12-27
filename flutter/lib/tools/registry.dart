@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/motion_screens.dart';
+import '../screens/gps_screens.dart';
 import '../screens/coords_screen.dart';
 import '../screens/emergency_screen.dart';
 import '../screens/events_screen.dart';
@@ -39,16 +41,16 @@ final List<ToolGroup> toolGroups = [
   ToolGroup('Orientamento', const Color(0xFF298580), [
     Tool('find', 'Ritrova', Icons.explore, hint: 'Torna a un punto', need: Need.location),
     Tool('coords', 'Formati di coordinate', Icons.place, hint: 'UTM, MGRS, Plus Code', builder: (c) => const CoordsScreen()),
-    Tool('distance', 'Distanza', Icons.directions_walk, hint: 'Con GPS', need: Need.location),
+    Tool('distance', 'Distanza', Icons.directions_walk, hint: 'Con GPS', need: Need.location, builder: (c) => const DistanceScreen()),
   ]),
   ToolGroup('Movimento', const Color(0xFFB5703A), [
-    Tool('speed', 'Tachimetro', Icons.speed, need: Need.location),
+    Tool('speed', 'Tachimetro', Icons.speed, need: Need.location, builder: (c) => const SpeedScreen()),
     Tool('sos', 'Emergenza', Icons.medical_services, hint: 'Coordinate da comunicare', builder: (c) => const EmergencyScreen()),
-    Tool('accel', 'Accelerometro e giroscopio', Icons.show_chart, need: Need.accelerometer),
+    Tool('accel', 'Accelerometro e giroscopio', Icons.show_chart, need: Need.accelerometer, builder: (c) => const MotionScreen()),
   ]),
   ToolGroup('Misure', const Color(0xFF6B8E5A), [
-    Tool('level', 'Livella', Icons.straighten, need: Need.accelerometer),
-    Tool('incl', 'Inclinometro', Icons.architecture, need: Need.accelerometer),
+    Tool('level', 'Livella', Icons.straighten, need: Need.accelerometer, builder: (c) => const LevelScreen()),
+    Tool('incl', 'Inclinometro', Icons.architecture, need: Need.accelerometer, builder: (c) => const InclinometerScreen()),
     Tool('measure', 'Metro', Icons.square_foot, hint: 'Richiede LiDAR/AR', need: Need.none),
     Tool('units', 'Convertitore', Icons.swap_horiz, builder: (c) => const UnitsScreen()),
   ]),
