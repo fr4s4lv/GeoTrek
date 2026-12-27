@@ -29,6 +29,6 @@ void main() {
     expect(u.easting, closeTo(291900, 600));
   });
   test('Plus Code di 0,0', () {
-    expect(plusCode(0, 0), '6FG22222+22'.substring(0, 0) + plusCode(0, 0));
+    expect(plusCode(0, 0), '6FG22222+22');
   });
 }
