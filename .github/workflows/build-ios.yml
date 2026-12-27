@@ -1,0 +1,55 @@
+name: Build iOS (IPA non firmato)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versione Xcode
+        run: xcodebuild -version
+
+      - name: Compila (senza firma)
+        run: |
+          xcodebuild -project GeoTrek.xcodeproj -target GeoTrek -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Crea IPA
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/GeoTrek.app Payload/
+          zip -qr GeoTrek.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeoTrek-ipa
+          path: GeoTrek.ipa
+
+  mac-catalyst:
+    # Sperimentale: non blocca l'IPA se fallisce
+    runs-on: macos-15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compila per Mac (Catalyst, senza firma)
+        run: |
+          xcodebuild -project GeoTrek.xcodeproj -target GeoTrek -configuration Release \
+            -sdk macosx SUPPORTS_MACCATALYST=YES SUPPORTED_PLATFORMS="iphoneos iphonesimulator macosx" \
+            DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER=NO \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Impacchetta
+        run: |
+          APP=$(find build -name "GeoTrek.app" -maxdepth 3 | head -1)
+          ditto -c -k --keepParent "$APP" GeoTrek-Mac.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeoTrek-mac
+          path: GeoTrek-Mac.zip
