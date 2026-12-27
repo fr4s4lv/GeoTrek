@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/scope.dart';
 import '../core/theme.dart';
 import 'places_screens.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -14,7 +15,13 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final p = s.place;
         return Scaffold(
-          appBar: AppBar(title: const Text('GeoTrek')),
+          appBar: AppBar(title: const Text('GeoTrek'), actions: [
+            IconButton(
+              tooltip: 'Impostazioni',
+              icon: const Icon(Icons.settings),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            ),
+          ]),
           body: Container(
             decoration: GT.background,
             child: Center(

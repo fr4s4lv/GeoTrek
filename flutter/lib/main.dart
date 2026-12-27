@@ -5,6 +5,8 @@ import 'core/location.dart';
 import 'core/scope.dart';
 import 'core/store.dart';
 import 'screens/places_screens.dart';
+import 'screens/settings_screen.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'core/theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/tools_screen.dart';
@@ -32,6 +34,7 @@ class _GeoTrekAppState extends State<GeoTrekApp> {
     place.load().then((_) => place.useDevice());
     caps.detect();
     store.load();
+    keepAwakePref().then((v) => v ? WakelockPlus.enable() : null);
   }
 
   @override
