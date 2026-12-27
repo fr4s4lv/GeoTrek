@@ -6,6 +6,7 @@ import '../core/fmt.dart';
 import '../core/scope.dart';
 import '../core/theme.dart';
 import 'sky_common.dart';
+import 'stars_extra.dart';
 
 class StarInfo {
   final String id, name, designation, con, etymology, story;
@@ -88,11 +89,11 @@ class StarsHubScreen extends StatelessWidget {
   const StarsHubScreen({super.key});
   @override
   Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
+        length: 4,
         child: Scaffold(
           appBar: AppBar(
             title: const Text('Stelle e costellazioni'),
-            bottom: const TabBar(tabs: [Tab(text: 'Stelle'), Tab(text: 'Costellazioni')]),
+            bottom: const TabBar(isScrollable: true, tabs: [Tab(text: 'Stelle'), Tab(text: 'Costellazioni'), Tab(text: 'Catalogo IAU'), Tab(text: 'Antiche')]),
           ),
           body: Container(
             decoration: GT.background,
@@ -100,7 +101,7 @@ class StarsHubScreen extends StatelessWidget {
               future: StarData.load(),
               builder: (c, s) => s.data == null
                   ? const Center(child: CircularProgressIndicator())
-                  : TabBarView(children: [_StarList(s.data!), _ConList(s.data!)]),
+                  : TabBarView(children: [_StarList(s.data!), _ConList(s.data!), IauListScreen(s.data!), const AncientListScreen()]),
             ),
           ),
         ),
@@ -251,6 +252,7 @@ class ConDetail extends StatelessWidget {
         const SizedBox(height: 12),
         infoCard('Nel cielo', [Text(st['visible'] as String, style: const TextStyle(height: 1.45))]),
       ],
+      LongTexts(c.id),
     ]);
   }
 }

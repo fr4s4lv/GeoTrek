@@ -20,4 +20,5 @@
 - [x] Astrologia occidentale (tema di nascita, cielo di adesso, 4 sistemi di case, aspetti, ruota)
 - [x] Astrolabio, oroscopo cinese (anno lunare calcolato dall'astronomia, quattro pilastri); Metro non disponibile fuori da iOS
 - [x] Globo lunare (sfera texturizzata, rotazione, illuminazione di fase)
+- [x] Catalogo IAU (664 nomi), costellazioni antiche con mappa, schede lunghe delle 88 costellazioni (mito, storia, letteratura, astronomia, oggetti)
 - [ ] Zoom sulle fasi, metro (richiede LiDAR/AR)
