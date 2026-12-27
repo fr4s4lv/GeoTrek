@@ -13,4 +13,5 @@
 - [x] Livella, inclinometro, accelerometro e giroscopio, tachimetro, distanza
 - [x] Barometro (sensore o Open-Meteo, 7 unità) e previsione dalla tendenza
 - [x] Punti salvati, Cronologia (CSV), Ritrova (freccia con bussola), Percorso (registrazione, salita/discesa, GPX)
-- [ ] ISS, Luna (mappa e crateri), sestante, astrolabio, meridiana, astrologia, metro, impostazioni, crediti
+- [x] ISS (passaggi da CelesTrak)
+- [ ] Luna (mappa e crateri), sestante, astrolabio, meridiana, astrologia, metro, impostazioni, crediti

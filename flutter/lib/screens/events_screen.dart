@@ -3,6 +3,7 @@ import '../core/astro.dart';
 import '../core/fmt.dart';
 import '../core/moon.dart';
 import '../core/planets.dart';
+import '../core/satellite.dart';
 import '../core/scope.dart';
 import '../core/sky_events.dart';
 import '../core/theme.dart';
@@ -152,6 +153,64 @@ class TonightScreen extends StatelessWidget {
         const SizedBox(height: 12),
         infoCard('Prossima eclissi', [kv(ecl.first.title, shortDate(ecl.first.date))]),
       ],
+    ]);
+  }
+}
+
+/// Passaggi della Stazione Spaziale Internazionale sopra il luogo.
+class IssScreen extends StatefulWidget {
+  const IssScreen({super.key});
+  @override
+  State<IssScreen> createState() => _IssScreenState();
+}
+
+class _IssScreenState extends State<IssScreen> {
+  Tle? tle;
+  bool done = false;
+  List<SatPass> passes = [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final p = AppScope.of(context).place;
+      final t = await fetchIss();
+      final ps = t == null ? <SatPass>[] : issPasses(t, DateTime.now(), p.lat, p.lon);
+      if (mounted) {
+        setState(() {
+          tle = t;
+          passes = ps;
+          done = true;
+        });
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppScope.of(context).place;
+    if (!done) return skyScaffold('Stazione Spaziale', [const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))]);
+    if (tle == null) {
+      return skyScaffold('Stazione Spaziale', [const Padding(padding: EdgeInsets.all(16), child: Text('Elementi orbitali non disponibili: serve una connessione a internet (CelesTrak).'))]);
+    }
+    return skyScaffold('Stazione Spaziale', [
+      infoCard('Passaggi sopra ${p.name}', [
+        if (passes.isEmpty) const Text('Nessun passaggio alto nei prossimi giorni.'),
+        for (final x in passes)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${shortDate(x.rise)}  ${hm(x.rise)} → ${hm(x.set)}', style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text('altezza massima ${deg(x.maxElevation, 0)} · da ${cardinal(x.riseAz)} a ${cardinal(x.setAz)} · ${x.visible ? 'visibile a occhio nudo' : 'non visibile (di giorno o in ombra)'}',
+                  style: TextStyle(fontSize: 12, color: x.visible ? GT.brass : Colors.white54)),
+            ]),
+          ),
+      ]),
+      Padding(
+        padding: const EdgeInsets.all(8),
+        child: Text('Elementi orbitali del ${shortDate(tle!.fetched)} (CelesTrak). Precisione di qualche decina di secondi nel primo giorno, poi peggiora.',
+            style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      ),
     ]);
   }
 }

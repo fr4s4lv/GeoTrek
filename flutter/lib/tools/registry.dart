@@ -61,6 +61,7 @@ final List<ToolGroup> toolGroups = [
     Tool('stars', 'Stelle e costellazioni', Icons.auto_awesome, hint: '88 costellazioni, 247 stelle', builder: (c) => const StarsHubScreen()),
     Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, hint: 'Pianeti e Luna', builder: (c) => const TonightScreen()),
     Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, hint: 'Calendario del cielo', builder: (c) => const EventsScreen()),
+    Tool('iss', 'Stazione Spaziale', Icons.satellite_alt, hint: 'Passaggi sopra di te', builder: (c) => const IssScreen()),
     Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
     Tool('planets', 'Pianeti', Icons.public, hint: 'Posizioni, dati e storia', builder: (c) => const PlanetsScreen()),
     Tool('planetarium', 'Planetario', Icons.stars, hint: 'Stelle, costellazioni, Via Lattea', builder: (c) => const PlanetariumScreen()),
