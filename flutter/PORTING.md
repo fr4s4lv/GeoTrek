@@ -15,4 +15,5 @@
 - [x] Punti salvati, Cronologia (CSV), Ritrova (freccia con bussola), Percorso (registrazione, salita/discesa, GPX)
 - [x] ISS (passaggi da CelesTrak)
 - [x] Sestante (senza immagine della fotocamera) e Meridiana con bussola
-- [ ] Luna (mappa e crateri), astrolabio, astrologia, metro (richiede LiDAR/AR), impostazioni, crediti
+- [x] Mappa lunare (mosaico NASA LRO, 8964 nomi IAU, ricerca, zoom)
+- [ ] Luna (globo 3D e zoom sulle fasi), astrolabio, astrologia, metro (richiede LiDAR/AR), impostazioni, crediti

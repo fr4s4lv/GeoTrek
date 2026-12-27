@@ -5,6 +5,7 @@ import '../core/fmt.dart';
 import '../core/moon.dart';
 import '../core/scope.dart';
 import 'sky_common.dart';
+import 'moon_map_screen.dart';
 
 class MoonPhasePainter extends CustomPainter {
   final double elongation;
@@ -78,6 +79,12 @@ class MoonScreen extends StatelessWidget {
         kv('Culmina', hm(rs.transit)),
         kv('Tramonta', hm(rs.set)),
       ]),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MoonMapScreen())),
+        icon: const Icon(Icons.map),
+        label: const Text('Mappa lunare e crateri'),
+      ),
       const SizedBox(height: 12),
       infoCard('Prossime fasi', [
         for (final f in phases) kv(f.name, '${f.date.day}/${two(f.date.month)}  ${hm(f.date)}'),
