@@ -61,8 +61,23 @@ class MoonScreen extends StatelessWidget {
     final phases = upcomingPhases(now);
     return skyScaffold('Luna', [
       Center(
-        child: SizedBox(width: 200, height: 200, child: CustomPaint(painter: MoonPhasePainter(st.elongation, flip: p.lat < 0))),
+        child: GestureDetector(
+          onLongPress: () => Navigator.of(context).push(MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => Scaffold(
+              backgroundColor: Colors.black,
+              appBar: AppBar(title: Text('${st.name} · ${(st.illumination * 100).round()}%')),
+              body: InteractiveViewer(
+                minScale: 0.8,
+                maxScale: 6,
+                child: Center(child: AspectRatio(aspectRatio: 1, child: CustomPaint(painter: MoonPhasePainter(st.elongation, flip: p.lat < 0)))),
+              ),
+            ),
+          )),
+          child: SizedBox(width: 200, height: 200, child: CustomPaint(painter: MoonPhasePainter(st.elongation, flip: p.lat < 0))),
+        ),
       ),
+      const Center(child: Text('Tieni premuto sulla Luna per ingrandirla', style: TextStyle(color: Colors.white38, fontSize: 11))),
       const SizedBox(height: 12),
       Center(child: Text(st.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600))),
       const SizedBox(height: 12),

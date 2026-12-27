@@ -2,6 +2,7 @@ import 'dart:math' as m;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import '../core/art.dart';
+import '../core/compass.dart';
 import '../core/astro.dart';
 import 'sky_art.dart';
 import '../core/moon.dart';
@@ -57,6 +58,8 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
   bool lines = true, milky = true, labels = true;
   int artMode = 0, artStyle = 0;
   ArtData? artData;
+  bool follow = false;
+  final compass = Compass();
   double _fov0 = 90;
 
   @override
@@ -65,6 +68,14 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
     SkyDataLoader.shared.addListener(_refresh);
     SkyDataLoader.shared.bootstrap();
     ArtCache.shared.addListener(_refresh);
+    compass.addListener(() {
+      if (!mounted || !follow) return;
+      final a = compass.cameraAzimuth, e = compass.cameraElevation;
+      if (a != null && e != null) setState(() {
+        az = a;
+        alt = e.clamp(-89.0, 89.0);
+      });
+    });
     ArtData.load().then((d) => mounted ? setState(() => artData = d) : null);
   }
 
@@ -76,6 +87,7 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
   void dispose() {
     SkyDataLoader.shared.removeListener(_refresh);
     ArtCache.shared.removeListener(_refresh);
+    compass.dispose();
     super.dispose();
   }
 
@@ -93,6 +105,10 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
               if (v == 'lines') lines = !lines;
               if (v == 'milky') milky = !milky;
               if (v == 'labels') labels = !labels;
+              if (v == 'follow') {
+                follow = !follow;
+                if (follow) compass.start();
+              }
               if (v == 'art0') artMode = 0;
               if (v == 'art1') artMode = 1;
               if (v == 'art2') artMode = 2;
@@ -108,6 +124,10 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
               CheckedPopupMenuItem(value: 'lines', checked: lines, child: const Text('Linee delle costellazioni')),
               CheckedPopupMenuItem(value: 'milky', checked: milky, child: const Text('Via Lattea')),
               CheckedPopupMenuItem(value: 'labels', checked: labels, child: const Text('Nomi')),
+              if (AppScope.of(context).caps.magnetometer && AppScope.of(context).caps.accelerometer)
+                CheckedPopupMenuItem(value: 'follow', checked: follow, child: const Text('Segui il telefono (sensori)'))
+              else
+                const PopupMenuItem(enabled: false, child: Text('Sensori non disponibili su questo dispositivo')),
               const PopupMenuDivider(),
               CheckedPopupMenuItem(value: 'art0', checked: artMode == 0, child: const Text('Immagini: spente')),
               CheckedPopupMenuItem(value: 'art1', checked: artMode == 1, child: const Text('Immagini: al puntamento')),
@@ -131,8 +151,10 @@ class _PlanetariumScreenState extends State<PlanetariumScreen> {
               onScaleStart: (_) => _fov0 = fov,
               onScaleUpdate: (d) => setState(() {
                 final k = fov / 90;
-                az = norm360(az - d.focalPointDelta.dx * 0.25 * k);
-                alt = (alt + d.focalPointDelta.dy * 0.25 * k).clamp(-89, 89);
+                if (!follow) {
+                  az = norm360(az - d.focalPointDelta.dx * 0.25 * k);
+                  alt = (alt + d.focalPointDelta.dy * 0.25 * k).clamp(-89, 89);
+                }
                 if (d.scale != 1) fov = (_fov0 / d.scale).clamp(5, 150);
               }),
               child: LayoutBuilder(

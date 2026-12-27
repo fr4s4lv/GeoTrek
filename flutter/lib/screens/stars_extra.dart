@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:math' as m;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 import '../core/astro.dart';
 import '../core/theme.dart';
 import 'sky_common.dart';
@@ -329,6 +331,7 @@ class LongTexts extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if ((o[3] as String).isNotEmpty) WikiPhoto(o[3] as String),
                         Text(o[0] as String, style: const TextStyle(fontWeight: FontWeight.w700)),
                         Text(o[1] as String, style: const TextStyle(color: GT.brass, fontSize: 12)),
                         const SizedBox(height: 2),
@@ -340,4 +343,67 @@ class LongTexts extends StatelessWidget {
           ]);
         },
       );
+}
+
+/// Foto dell'oggetto da Wikipedia (it), caricata al momento: nessuna immagine di terzi è inclusa nell'app.
+class WikiPhoto extends StatefulWidget {
+  final String title;
+  const WikiPhoto(this.title, {super.key});
+  @override
+  State<WikiPhoto> createState() => _WikiPhotoState();
+}
+
+class _WikiPhotoState extends State<WikiPhoto> {
+  static final _cache = <String, Map<String, String>?>{};
+  Map<String, String>? info;
+  bool done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final t = widget.title;
+    if (_cache.containsKey(t)) {
+      info = _cache[t];
+      done = true;
+      return;
+    }
+    try {
+      final r = await http
+          .get(Uri.parse('https://it.wikipedia.org/api/rest_v1/page/summary/${Uri.encodeComponent(t)}'), headers: {'User-Agent': 'GeoTrek/1.0'})
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        final j = jsonDecode(r.body) as Map<String, dynamic>;
+        final src = (j['thumbnail']?['source'] ?? j['originalimage']?['source']) as String?;
+        final page = j['content_urls']?['desktop']?['page'] as String?;
+        if (src != null) _cache[t] = {'src': src, 'page': page ?? 'https://it.wikipedia.org/wiki/${Uri.encodeComponent(t)}'};
+      }
+    } catch (_) {}
+    _cache.putIfAbsent(t, () => null);
+    info = _cache[t];
+    done = true;
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = info;
+    if (i == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(i['src']!, fit: BoxFit.cover, width: double.infinity, height: 190, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
+        InkWell(
+          onTap: () => launchUrl(Uri.parse(i['page']!), mode: LaunchMode.externalApplication),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: Text('Foto da Wikipedia / Wikimedia Commons · autore e licenza nella pagina', style: TextStyle(color: GT.teal, fontSize: 11)),
+          ),
+        ),
+      ]),
+    );
+  }
 }
