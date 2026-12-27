@@ -35,7 +35,7 @@ struct GeoTrekWidgetView: View {
     var body: some View {
         if let s = entry.snapshot {
             switch family {
-            #if !targetEnvironment(macCatalyst)
+            #if os(iOS) && !targetEnvironment(macCatalyst)
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text(s.place ?? "GeoTrek").font(.headline).lineLimit(1)
@@ -87,7 +87,7 @@ struct GeoTrekWidget: Widget {
         }
         .configurationDisplayName("GeoTrek")
         .description("Quota, pressione e luogo dell'ultima rilevazione.")
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         .supportedFamilies([.systemSmall, .systemMedium])
         #else
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])

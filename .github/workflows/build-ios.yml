@@ -39,14 +39,14 @@ jobs:
 
       - name: Compila per Mac (Catalyst, senza firma)
         run: |
-          xcodebuild -project GeoTrek.xcodeproj -target GeoTrek -configuration Release \
-            -sdk macosx SUPPORTS_MACCATALYST=YES SUPPORTED_PLATFORMS="iphoneos iphonesimulator macosx" \
-            DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER=NO \
-            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -project GeoTrek.xcodeproj -scheme GeoTrek -configuration Release \
+            -destination 'platform=macOS,variant=Mac Catalyst' SUPPORTS_MACCATALYST=YES \
+            DERIVED_DATA_PATH="$PWD/dd" -derivedDataPath "$PWD/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 
       - name: Impacchetta
         run: |
-          APP=$(find build -name "GeoTrek.app" -maxdepth 3 | head -1)
+          APP=$(find dd/Build/Products -name "GeoTrek.app" -maxdepth 3 | head -1)
           ditto -c -k --keepParent "$APP" GeoTrek-Mac.zip
 
       - uses: actions/upload-artifact@v4
