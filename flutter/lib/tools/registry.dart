@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
+import '../screens/astrology_screen.dart';
 import '../screens/sextant_screen.dart';
 import '../screens/sundial_screen.dart';
 import '../screens/places_screens.dart';
@@ -72,7 +73,7 @@ final List<ToolGroup> toolGroups = [
   ToolGroup('Tradizione', const Color(0xFF8A5A8E), [
     Tool('sundial', 'Meridiana', Icons.wb_sunny_outlined, hint: 'Ombra e orientamento', builder: (c) => const SundialScreen()),
     Tool('astrolabe', 'Astrolabio', Icons.blur_circular),
-    Tool('astro', 'Astrologia', Icons.grain),
+    Tool('astro', 'Astrologia', Icons.grain, hint: 'Tema di nascita e cielo di adesso', builder: (c) => const AstrologyScreen()),
     Tool('almanac', 'Almanacco', Icons.calendar_month, hint: 'Santi, onomastici, Martirologio', builder: (c) => const AlmanacScreen()),
   ]),
 ];

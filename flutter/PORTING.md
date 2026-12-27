@@ -17,4 +17,5 @@
 - [x] Sestante (senza immagine della fotocamera) e Meridiana con bussola
 - [x] Impostazioni (schermo acceso, catalogo, elimina dati) e Crediti e licenze
 - [x] Mappa lunare (mosaico NASA LRO, 8964 nomi IAU, ricerca, zoom)
-- [ ] Luna (globo 3D e zoom sulle fasi), astrolabio, astrologia, metro (richiede LiDAR/AR)
+- [x] Astrologia occidentale (tema di nascita, cielo di adesso, 4 sistemi di case, aspetti, ruota)
+- [ ] Luna (globo 3D e zoom sulle fasi), astrolabio, oroscopo cinese, metro (richiede LiDAR/AR)
