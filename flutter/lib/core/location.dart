@@ -25,6 +25,8 @@ class Place extends ChangeNotifier {
     lat = la;
     lon = lo;
     name = label;
+    alt = 0;
+    accuracy = null;
     manual = true;
     fixed = true;
     await _save();

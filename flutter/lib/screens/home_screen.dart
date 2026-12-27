@@ -30,6 +30,9 @@ class HomeScreen extends StatelessWidget {
                         Text(p.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
                         Text('${p.lat.toStringAsFixed(5)}°, ${p.lon.toStringAsFixed(5)}°',
                             style: const TextStyle(color: GT.brass, fontSize: 16)),
+                        if (p.fixed && !p.manual)
+                          Text('Quota ${p.alt.round()} m${p.accuracy == null ? '' : ' · precisione ±${p.accuracy!.round()} m'}',
+                              style: const TextStyle(color: Colors.white60, fontSize: 12)),
                         const SizedBox(height: 12),
                         Wrap(spacing: 8, children: [
                           FilledButton.tonalIcon(
