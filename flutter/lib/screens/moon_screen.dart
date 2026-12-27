@@ -6,6 +6,7 @@ import '../core/moon.dart';
 import '../core/scope.dart';
 import 'sky_common.dart';
 import 'moon_map_screen.dart';
+import 'moon_globe_screen.dart';
 
 class MoonPhasePainter extends CustomPainter {
   final double elongation;
@@ -84,6 +85,12 @@ class MoonScreen extends StatelessWidget {
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MoonMapScreen())),
         icon: const Icon(Icons.map),
         label: const Text('Mappa lunare e crateri'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MoonGlobeScreen())),
+        icon: const Icon(Icons.public),
+        label: const Text('Globo lunare (3D)'),
       ),
       const SizedBox(height: 12),
       infoCard('Prossime fasi', [

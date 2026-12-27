@@ -19,4 +19,5 @@
 - [x] Mappa lunare (mosaico NASA LRO, 8964 nomi IAU, ricerca, zoom)
 - [x] Astrologia occidentale (tema di nascita, cielo di adesso, 4 sistemi di case, aspetti, ruota)
 - [x] Astrolabio, oroscopo cinese (anno lunare calcolato dall'astronomia, quattro pilastri); Metro non disponibile fuori da iOS
-- [ ] Luna (globo 3D e zoom sulle fasi), metro (richiede LiDAR/AR)
+- [x] Globo lunare (sfera texturizzata, rotazione, illuminazione di fase)
+- [ ] Zoom sulle fasi, metro (richiede LiDAR/AR)
