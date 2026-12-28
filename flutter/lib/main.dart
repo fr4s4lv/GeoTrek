@@ -71,7 +71,7 @@ class _GeoTrekAppState extends State<GeoTrekApp> {
               NavigationDestination(icon: Icon(Icons.hiking), label: 'Percorso'),
               NavigationDestination(icon: Icon(Icons.build), label: 'Strumenti'),
               NavigationDestination(icon: Icon(Icons.place), label: 'Punti'),
-              NavigationDestination(icon: Icon(Icons.history), label: 'Cronologia'),
+              NavigationDestination(icon: Icon(Icons.history), label: 'Storico'),
             ],
           ),
         ),
