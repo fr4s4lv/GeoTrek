@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +12,25 @@ class Place extends ChangeNotifier {
   String name = 'Roma';
   bool manual = false;
   bool fixed = false;
+
+  StreamSubscription<Position>? _sub;
+
+  /// Aggiornamento continuo mentre l'app è aperta (se non è stata scelta una posizione a mano).
+  void startLive() {
+    if (_sub != null) return;
+    try {
+      _sub = Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 3)).listen((pos) {
+        if (manual) return;
+        lat = pos.latitude;
+        lon = pos.longitude;
+        alt = pos.altitude;
+        accuracy = pos.accuracy;
+        name = 'Posizione attuale';
+        fixed = true;
+        notifyListeners();
+      }, onError: (_) {});
+    } catch (_) {}
+  }
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
@@ -54,6 +74,7 @@ class Place extends ChangeNotifier {
       fixed = true;
       await _save();
       notifyListeners();
+      startLive();
     } catch (_) {
       // nessuna posizione: si resta sull'ultima nota
     }
