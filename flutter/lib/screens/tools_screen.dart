@@ -42,7 +42,7 @@ class ToolsScreen extends StatelessWidget {
     Widget big(Tool t) => Expanded(child: _Tile(tool: t, tint: _shift(g, t), enabled: ok(t), kind: _K.big));
     switch (row.kind) {
       case RowKind.pair:
-        return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [big(row.tools[0]), const SizedBox(width: 10), big(row.tools[1])]);
+        return IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [big(row.tools[0]), const SizedBox(width: 10), big(row.tools[1])]));
       case RowKind.featured:
         return SizedBox(
           height: 118,
