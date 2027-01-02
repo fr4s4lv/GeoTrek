@@ -1,4 +1,5 @@
 // Generato da Units.swift (app iOS). Non modificare a mano.
+import 'dart:math' as math;
 import 'dart:math' show pi;
 import 'units_model.dart';
 
@@ -171,5 +172,31 @@ final List<UnitCategory> unitCategories = [
     UnitDef('kib', 'Kibibyte', 'KiB', 1024),
     UnitDef('mib', 'Mebibyte', 'MiB', 1048576),
     UnitDef('gib', 'Gibibyte', 'GiB', 1073741824),
+  ]),
+  UnitCategory('grade', 'Pendenza', 'pct', [
+    UnitDef('pct', 'Percentuale', '%', 1),
+    UnitDef.custom('deg', 'Gradi', '°', (v) => math.tan(v * pi / 180) * 100, (v) => math.atan(v / 100) * 180 / pi),
+    UnitDef.custom('ratio', 'Rapporto 1 su n', '1:n', (v) => 100 / v, (v) => 100 / v),
+    UnitDef.custom('mil', 'Metri ogni 100 m', 'm/100 m', (v) => v, (v) => v),
+  ]),
+  UnitCategory('pace', 'Ritmo', 'minkm', [
+    UnitDef.custom('minkm', 'Minuti al chilometro', 'min/km', (v) => 60 / v, (v) => 60 / v),
+    UnitDef('kmh2', 'Chilometri orari', 'km/h', 1),
+    UnitDef('ms2', 'Metri al secondo', 'm/s', 3.6),
+    UnitDef.custom('minmi', 'Minuti al miglio', 'min/mi', (v) => 60 * 1.609344 / v, (v) => 60 * 1.609344 / v),
+    UnitDef('mph2', 'Miglia orarie', 'mph', 1.609344),
+  ]),
+  UnitCategory('cooking', 'Cucina', 'ml', [
+    UnitDef('ml', 'Millilitro', 'mL', 1),
+    UnitDef('cl', 'Centilitro', 'cL', 10),
+    UnitDef('dl', 'Decilitro', 'dL', 100),
+    UnitDef('l2', 'Litro', 'L', 1000),
+    UnitDef('tsp', 'Cucchiaino', 'cucchiaino', 5),
+    UnitDef('tbsp', 'Cucchiaio', 'cucchiaio', 15),
+    UnitDef('cafe', 'Tazzina da caffè', 'tazzina', 50),
+    UnitDef('glass', 'Bicchiere', 'bicchiere', 200),
+    UnitDef('cupus', 'Tazza USA', 'cup', 236.588),
+    UnitDef('floz', 'Oncia liquida USA', 'fl oz', 29.5735),
+    UnitDef('pint', 'Pinta USA', 'pt', 473.176),
   ]),
 ];

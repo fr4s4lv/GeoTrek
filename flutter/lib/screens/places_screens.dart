@@ -3,6 +3,8 @@ import 'dart:math' as m;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+import 'settings_screen.dart' show keepAwakePref;
 import 'package:sensors_plus/sensors_plus.dart';
 import '../core/compass.dart';
 import '../core/coords.dart';
@@ -170,6 +172,43 @@ class FindScreen extends StatefulWidget {
 
 class _FindScreenState extends State<FindScreen> {
   SavedPlace? target;
+  Track? route; // percorso da ripercorrere a ritroso
+  List<TrackPoint> path = [];
+  List<double> pathCum = [];
+  int ri = 0;
+  bool awake = false;
+
+  void _startRoute(Track t, double la, double lo) {
+    path = t.points.reversed.toList();
+    pathCum = List.filled(path.length, 0);
+    for (var i = 1; i < path.length; i++) {
+      pathCum[i] = pathCum[i - 1] + distanceM(path[i - 1].lat, path[i - 1].lon, path[i].lat, path[i].lon);
+    }
+    var best = 0;
+    var bd = double.infinity;
+    for (var i = 0; i < path.length; i++) {
+      final d = distanceM(la, lo, path[i].lat, path[i].lon);
+      if (d < bd) {
+        bd = d;
+        best = i;
+      }
+    }
+    ri = best;
+    route = t;
+  }
+
+  void _advance(double la, double lo) {
+    if (route == null || path.isEmpty) return;
+    while (ri < path.length - 1 && distanceM(la, lo, path[ri].lat, path[ri].lon) < 20) {
+      ri++;
+    }
+  }
+
+  Future<void> _toggleAwake() async {
+    awake = !awake;
+    awake ? await WakelockPlus.enable() : await WakelockPlus.disable();
+    if (mounted) setState(() {});
+  }
   final compass = Compass();
   Position? gps;
   StreamSubscription<Position>? gpsSub;
@@ -183,12 +222,20 @@ class _FindScreenState extends State<FindScreen> {
       if (mounted) setState(() {});
     });
     gpsSub = Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.best, distanceFilter: 2)).listen((p) {
-      if (mounted) setState(() => gps = p);
+      if (mounted) {
+        setState(() {
+          gps = p;
+          _advance(p.latitude, p.longitude);
+        });
+      }
     }, onError: (_) {});
   }
 
   @override
   void dispose() {
+    if (awake) {
+      keepAwakePref().then((keep) => keep ? null : WakelockPlus.disable());
+    }
     compass.dispose();
     gpsSub?.cancel();
     super.dispose();
@@ -199,12 +246,25 @@ class _FindScreenState extends State<FindScreen> {
     final s = AppScope.of(context);
     final la = gps?.latitude ?? s.place.lat, lo = gps?.longitude ?? s.place.lon;
     final t = target;
+    if (route != null) return _routeView(s, la, lo);
     if (t == null) {
       final list = s.store.places;
+      final tracks = s.store.tracks.where((x) => x.points.length > 1).toList();
       return skyScaffold('Ritrova', [
-        if (list.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('Salva prima un punto da ritrovare (scheda Punti).')),
+        if (list.isEmpty && tracks.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('Salva prima un punto da ritrovare (scheda Punti) o registra un percorso.')),
+        if (list.isNotEmpty) const Padding(padding: EdgeInsets.fromLTRB(4, 0, 4, 6), child: Text('Torna a un punto', style: TextStyle(color: Colors.white60))),
         for (final p in list)
           Card(child: ListTile(leading: const Icon(Icons.place, color: GT.brass), title: Text(p.name), onTap: () => setState(() => target = p))),
+        if (tracks.isNotEmpty) const Padding(padding: EdgeInsets.fromLTRB(4, 12, 4, 6), child: Text('Ripercorri un tragitto a ritroso', style: TextStyle(color: Colors.white60))),
+        for (final tr in tracks)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.route, color: GT.brass),
+              title: Text(tr.name),
+              subtitle: Text('${distText(tr.distance)} · ${fullDate(tr.start)}'),
+              onTap: () => setState(() => _startRoute(tr, la, lo)),
+            ),
+          ),
       ]);
     }
     final d = distanceM(la, lo, t.lat, t.lon);
@@ -229,7 +289,61 @@ class _FindScreenState extends State<FindScreen> {
       ),
       const SizedBox(height: 12),
       infoCard('Dislivello', [kv('Rispetto al punto', ((t.alt - (gps?.altitude ?? s.place.alt))).abs() < 1 ? 'stessa quota' : '${(t.alt - (gps?.altitude ?? s.place.alt)).abs().round()} m ${(t.alt - (gps?.altitude ?? s.place.alt)) > 0 ? 'più in alto' : 'più in basso'}')]),
+      SwitchListTile(title: const Text('Tieni lo schermo acceso'), subtitle: const Text('Così la freccia resta sempre visibile'), value: awake, onChanged: (_) => _toggleAwake()),
       TextButton(onPressed: () => setState(() => target = null), child: const Text('Scegli un altro punto')),
+    ]);
+  }
+
+  Widget _routeView(AppScope s, double la, double lo) {
+    final last = path.length - 1;
+    final done = ri >= last && distanceM(la, lo, path[last].lat, path[last].lon) < 25;
+    var j = ri;
+    while (j < last && distanceM(la, lo, path[j].lat, path[j].lon) < 25) {
+      j++;
+    }
+    final wp = path[j];
+    final b = bearingDeg(la, lo, wp.lat, wp.lon);
+    final heading = compass.heading;
+    final rel = heading == null ? b : (b - heading + 360) % 360;
+    var off = double.infinity;
+    for (final p in path) {
+      final d = distanceM(la, lo, p.lat, p.lon);
+      if (d < off) off = d;
+    }
+    final remaining = distanceM(la, lo, path[ri].lat, path[ri].lon) + (pathCum[last] - pathCum[ri]);
+    final total = pathCum[last] <= 0 ? 1.0 : pathCum[last];
+    return skyScaffold('Ripercorri: ${route!.name}', [
+      if (done)
+        const Card(child: Padding(padding: EdgeInsets.all(20), child: Center(child: Text('Sei tornato al punto di partenza', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: GT.teal)))))
+      else ...[
+        Center(
+          child: SizedBox(
+            width: 240,
+            height: 240,
+            child: Transform.rotate(angle: rel * m.pi / 180, child: const Icon(Icons.navigation, size: 200, color: GT.brass)),
+          ),
+        ),
+        Center(child: Text('${distText(remaining)} al punto di partenza', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700))),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(value: (1 - remaining / total).clamp(0.0, 1.0), minHeight: 8, borderRadius: BorderRadius.circular(4)),
+        const SizedBox(height: 8),
+        if (off > 40)
+          Card(
+            color: GT.signal.withOpacity(0.25),
+            child: Padding(padding: const EdgeInsets.all(12), child: Text('Sei fuori dal tragitto di circa ${distText(off)}: segui la freccia per rientrare.')),
+          )
+        else
+          Center(child: Text('Sul tragitto (scarto ${distText(off)})', style: const TextStyle(color: Colors.white60))),
+      ],
+      SwitchListTile(title: const Text('Tieni lo schermo acceso'), subtitle: const Text('Così la freccia resta sempre visibile'), value: awake, onChanged: (_) => _toggleAwake()),
+      Wrap(spacing: 8, children: [
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MapScreen(track: route))),
+          icon: const Icon(Icons.map),
+          label: const Text('Mappa'),
+        ),
+        TextButton(onPressed: () => setState(() => route = null), child: const Text('Scegli altro')),
+      ]),
     ]);
   }
 }

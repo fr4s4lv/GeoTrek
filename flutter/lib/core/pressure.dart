@@ -16,10 +16,10 @@ class PressureSeries {
   }
 }
 
-Future<PressureSeries?> fetchPressure(double lat, double lon) async {
+Future<PressureSeries?> fetchPressure(double lat, double lon, {int pastHours = 48}) async {
   try {
     final uri = Uri.parse('https://api.open-meteo.com/v1/forecast?latitude=${lat.toStringAsFixed(4)}&longitude=${lon.toStringAsFixed(4)}'
-        '&current=surface_pressure,pressure_msl&hourly=pressure_msl&past_hours=24&forecast_hours=24&timezone=auto');
+        '&current=surface_pressure,pressure_msl&hourly=pressure_msl&past_hours=$pastHours&forecast_hours=24&timezone=auto');
     final r = await http.get(uri).timeout(const Duration(seconds: 20));
     if (r.statusCode != 200) return null;
     final j = jsonDecode(r.body) as Map<String, dynamic>;
@@ -36,6 +36,14 @@ Future<PressureSeries?> fetchPressure(double lat, double lon) async {
   } catch (_) {
     return null;
   }
+}
+
+/// Avviso se la pressione cala in fretta (ultime 3 ore), altrimenti null.
+({String title, String text, bool severe})? dropAlert(double? change3h) {
+  if (change3h == null) return null;
+  if (change3h <= -6) return (title: 'Calo molto rapido della pressione', text: 'Oltre 6 hPa in 3 ore: è il segnale di un peggioramento forte e vicino (temporale, vento, burrasca). Se sei all\'aperto, valuta di tornare o cercare riparo.', severe: true);
+  if (change3h <= -3) return (title: 'La pressione sta calando in fretta', text: 'Circa ${(-change3h).toStringAsFixed(1).replaceAll('.', ',')} hPa in 3 ore: il tempo tende a peggiorare nelle prossime ore.', severe: false);
+  return null;
 }
 
 class PressureUnit {

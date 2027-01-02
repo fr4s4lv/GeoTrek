@@ -176,13 +176,31 @@ class _BarometerScreenState extends State<BarometerScreen> {
         for (var i = 0; i < pressureUnits.length; i++)
           ChoiceChip(label: Text(pressureUnits[i].symbol), selected: i == unit, onSelected: (_) => setState(() => unit = i)),
       ]),
+      Builder(builder: (_) {
+        final a = web == null ? null : dropAlert(web!.change(3));
+        if (a == null) return const SizedBox.shrink();
+        return Card(
+          color: (a.severe ? GT.signal : const Color(0xFFB8860B)).withOpacity(0.28),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.warning_amber_rounded, color: a.severe ? GT.signal : const Color(0xFFFFB020)),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(a.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(a.text, style: const TextStyle(fontSize: 13, height: 1.35)),
+              ])),
+            ]),
+          ),
+        );
+      }),
       const SizedBox(height: 12),
       if (useSensor && sensorWorks)
         infoCard('Ultimi minuti (sensore)', [
           SizedBox(height: 110, child: CustomPaint(size: Size.infinite, painter: _Graph(history, history.length - 1))),
         ])
       else if (web != null)
-        infoCard('Ultime 24 ore e prossime 24 (pressione al livello del mare)', [
+        infoCard('Ultime 48 ore e prossime 24 (pressione al livello del mare)', [
           SizedBox(height: 130, child: CustomPaint(size: Size.infinite, painter: _Graph(web!.hpa, web!.nowIndex))),
           kv('Variazione nelle ultime 3 ore', web!.change(3) == null ? '–' : '${fnum(web!.change(3)!, 1)} hPa'),
           kv('Pressione ridotta al mare', '${fnum(web!.hpa[web!.nowIndex], 1)} hPa'),
@@ -239,6 +257,18 @@ class _WeatherOutlookScreenState extends State<WeatherOutlookScreen> {
           ]),
         ),
       ),
+      if (dropAlert(ch3) != null) ...[
+        Card(
+          color: (dropAlert(ch3)!.severe ? GT.signal : const Color(0xFFB8860B)).withOpacity(0.28),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(dropAlert(ch3)!.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(dropAlert(ch3)!.text, style: const TextStyle(fontSize: 13, height: 1.35)),
+            ]),
+          ),
+        ),
+      ],
       const SizedBox(height: 12),
       infoCard('Andamento a ${p.name}', [
         SizedBox(height: 130, child: CustomPaint(size: Size.infinite, painter: _Graph(s!.hpa, s!.nowIndex))),
