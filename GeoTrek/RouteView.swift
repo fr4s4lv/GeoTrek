@@ -22,7 +22,7 @@ struct RouteView: View {
 
     private var diff: Double? {
         guard let t = target, sensors.hasHeading else { return nil }
-        return Astro.wrap180(t - sensors.heading)
+        return Geo.wrap180(t - sensors.heading)
     }
 
     private var guide: String {
