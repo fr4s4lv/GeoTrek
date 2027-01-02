@@ -219,8 +219,37 @@ enum UnitCatalog {
         UnitDef("gib", "Gibibyte", "GiB", factor: 1_073_741_824)
     ])
 
+    static let grade = UnitCategory(id: "grade", title: "Pendenza", symbol: "triangle", defaultFrom: "pct", units: [
+        UnitDef("pct", "Percentuale", "%", factor: 1),
+        UnitDef("deg", "Gradi", "°", toBase: { tan($0 * .pi / 180) * 100 }, fromBase: { atan($0 / 100) * 180 / .pi }),
+        UnitDef("ratio", "Rapporto 1 su n", "1:n", toBase: { 100 / $0 }, fromBase: { 100 / $0 }),
+        UnitDef("mil", "Metri ogni 100 m", "m/100 m", factor: 1)
+    ])
+
+    static let pace = UnitCategory(id: "pace", title: "Ritmo", symbol: "figure.run", defaultFrom: "minkm", units: [
+        UnitDef("minkm", "Minuti al chilometro", "min/km", toBase: { 60 / $0 }, fromBase: { 60 / $0 }),
+        UnitDef("kmh2", "Chilometri orari", "km/h", factor: 1),
+        UnitDef("ms2", "Metri al secondo", "m/s", factor: 3.6),
+        UnitDef("minmi", "Minuti al miglio", "min/mi", toBase: { 60 * 1.609344 / $0 }, fromBase: { 60 * 1.609344 / $0 }),
+        UnitDef("mph2", "Miglia orarie", "mph", factor: 1.609344)
+    ])
+
+    static let cooking = UnitCategory(id: "cooking", title: "Cucina", symbol: "fork.knife", defaultFrom: "ml", units: [
+        UnitDef("ml", "Millilitro", "mL", factor: 1),
+        UnitDef("cl", "Centilitro", "cL", factor: 10),
+        UnitDef("dl", "Decilitro", "dL", factor: 100),
+        UnitDef("l2", "Litro", "L", factor: 1000),
+        UnitDef("tsp", "Cucchiaino", "cucchiaino", factor: 5),
+        UnitDef("tbsp", "Cucchiaio", "cucchiaio", factor: 15),
+        UnitDef("cafe", "Tazzina da caffè", "tazzina", factor: 50),
+        UnitDef("glass", "Bicchiere", "bicchiere", factor: 200),
+        UnitDef("cupus", "Tazza USA", "cup", factor: 236.588),
+        UnitDef("floz", "Oncia liquida USA", "fl oz", factor: 29.5735),
+        UnitDef("pint", "Pinta USA", "pt", factor: 473.176)
+    ])
+
     static let categories: [UnitCategory] = [
-        length, mass, volume, area, speed, pressure, temperature, energy, power, angle, time, fuel, data
+        length, mass, volume, area, speed, pressure, temperature, energy, power, angle, time, fuel, data, grade, pace, cooking
     ]
 }
 

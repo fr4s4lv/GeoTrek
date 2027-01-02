@@ -127,7 +127,7 @@ final class WeatherService: ObservableObject {
         if !force, let u = updated, Date().timeIntervalSince(u) < 600 { return }
         let lat = String(format: "%.4f", location.coordinate.latitude)
         let lon = String(format: "%.4f", location.coordinate.longitude)
-        let text = "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=pressure_msl,surface_pressure&hourly=pressure_msl&past_hours=6&forecast_hours=1&timeformat=unixtime"
+        let text = "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=pressure_msl,surface_pressure&hourly=pressure_msl&past_hours=48&forecast_hours=1&timeformat=unixtime"
         guard let url = URL(string: text) else { return }
         isLoading = true
         failed = false
