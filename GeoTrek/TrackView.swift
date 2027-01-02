@@ -290,6 +290,14 @@ struct TrackDetailView: View {
                 }
             }
 
+            Section {
+                NavigationLink {
+                    OfflineMapView(focusTrack: pts)
+                } label: {
+                    Label("Apri sulla mappa (anche offline)", systemImage: "map")
+                }
+            }
+
             Section("Statistiche") {
                 LabeledContent("Distanza", value: km(track.distance))
                 LabeledContent("Durata", value: clock(track.duration))
@@ -299,6 +307,10 @@ struct TrackDetailView: View {
                 if track.duration > 0 {
                     LabeledContent("Velocità media", value: "\(Geo.number(track.distance / track.duration * 3.6, 1)) km/h")
                 }
+                if let lo = pts.map(\.alt).min(), let hi = pts.map(\.alt).max() {
+                    LabeledContent("Quota minima / massima", value: "\(Int(lo.rounded())) m / \(Int(hi.rounded())) m")
+                }
+                LabeledContent("Tempo stimato (Naismith)", value: clock((track.distance / 5000 + track.ascent / 600) * 3600))
             }
 
             if prof.count > 2 {

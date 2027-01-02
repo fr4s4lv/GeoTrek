@@ -158,6 +158,15 @@ final class SensorManager: NSObject, ObservableObject, CLLocationManagerDelegate
     /// Direzione in gradi, 0–360.
     var heading: Double { Geo.normalized(headingUnwrapped) }
 
+    /// Declinazione magnetica (gradi, positiva a est), se il sistema l'ha calcolata.
+    var declination: Double? {
+        guard let h = lastHeading, h.trueHeading >= 0, h.magneticHeading >= 0 else { return nil }
+        var d = h.trueHeading - h.magneticHeading
+        while d > 180 { d -= 360 }
+        while d < -180 { d += 360 }
+        return d
+    }
+
     private func apply(_ h: CLHeading) {
         lastHeading = h
         let raw = (useTrueNorth && h.trueHeading >= 0) ? h.trueHeading : h.magneticHeading

@@ -1,3 +1,5 @@
+import MapKit
+import SwiftData
 import SwiftUI
 import UIKit
 
@@ -203,16 +205,102 @@ struct CoordinateRows: View {
 /// Strumento: la posizione attuale in tutti i formati.
 struct CoordinateFormatsView: View {
     @EnvironmentObject private var sensors: SensorManager
+    @Environment(\.modelContext) private var context
+    @State private var query = ""
+    @State private var hits: [MKMapItem] = []
+    @State private var chosen: MKMapItem?
+    @State private var message: String?
+    @State private var searching = false
+
+    private var shownCoordinate: CLLocationCoordinate2D? {
+        chosen?.placemark.coordinate ?? sensors.location?.coordinate
+    }
+
+    private func search() {
+        let text = query.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return }
+        message = nil
+        hits = []
+        chosen = nil
+        // coordinate scritte a mano: "41,9028 12,4964"
+        let cleaned = text.replacingOccurrences(of: ",", with: ".")
+        let nums = cleaned.components(separatedBy: CharacterSet(charactersIn: "-0123456789.").inverted).filter { !$0.isEmpty }.compactMap { Double($0) }
+        if nums.count == 2, abs(nums[0]) <= 90, abs(nums[1]) <= 180, text.range(of: "[A-Za-z]{3,}", options: .regularExpression) == nil {
+            let pm = MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: nums[0], longitude: nums[1]))
+            let item = MKMapItem(placemark: pm)
+            item.name = "Coordinate inserite"
+            chosen = item
+            return
+        }
+        searching = true
+        let req = MKLocalSearch.Request()
+        req.naturalLanguageQuery = text
+        MKLocalSearch(request: req).start { resp, error in
+            DispatchQueue.main.async {
+                searching = false
+                if error != nil && resp == nil { message = "Ricerca non riuscita: serve la connessione a internet."; return }
+                let items = resp?.mapItems ?? []
+                if items.isEmpty { message = "Nessun luogo trovato."; return }
+                if items.count == 1 { chosen = items[0] } else { hits = Array(items.prefix(8)) }
+            }
+        }
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                if let l = sensors.location {
-                    CoordinateRows(lat: l.coordinate.latitude, lon: l.coordinate.longitude)
-                    Text("Precisione ±\(Geo.number(l.horizontalAccuracy)) m. Il formato UTM e il MGRS sono quelli usati da mappe escursionistiche, soccorso e militari; il Plus Code si incolla direttamente in Google Maps.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Cerca un luogo o scrivi le coordinate", text: $query)
+                        .submitLabel(.search)
+                        .onSubmit(search)
+                    if searching { ProgressView() }
+                }
+                .padding(12)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                if let m = message { Text(m).foregroundStyle(.secondary) }
+                ForEach(hits, id: \.self) { item in
+                    Button {
+                        chosen = item
+                        hits = []
+                    } label: {
+                        HStack {
+                            Image(systemName: "mappin.circle.fill").foregroundStyle(Theme.brass)
+                            VStack(alignment: .leading) {
+                                Text(item.name ?? "Luogo")
+                                if let t = item.placemark.title { Text(t).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+                            }
+                            Spacer()
+                        }
+                        .padding(10)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let c = chosen {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(c.name ?? "Luogo").font(.headline)
+                        HStack {
+                            Button {
+                                let co = c.placemark.coordinate
+                                context.insert(SavedPlace(name: c.name ?? "Punto", latitude: co.latitude, longitude: co.longitude, altitude: 0))
+                                message = "Punto salvato"
+                            } label: { Label("Salva punto", systemImage: "mappin.and.ellipse") }
+                                .buttonStyle(.bordered)
+                            Button("Torna alla mia posizione") { chosen = nil }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
+                }
+                if let co = shownCoordinate {
+                    CoordinateRows(lat: co.latitude, lon: co.longitude)
+                    if chosen == nil, let l = sensors.location {
+                        Text("Precisione ±\(Geo.number(l.horizontalAccuracy)) m. Il formato UTM e il MGRS sono quelli usati da mappe escursionistiche, soccorso e militari; il Plus Code si incolla direttamente in Google Maps.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 4)
+                    }
                 } else {
                     Text("In attesa del segnale GPS…")
                         .foregroundStyle(.secondary)

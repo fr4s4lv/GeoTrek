@@ -362,7 +362,7 @@ struct OfflineMapView: View {
             Text("Occupano \(cacheText) sul dispositivo. Le zone già viste restano disponibili anche senza rete.")
         }
         .sheet(item: $target) { p in
-            NavigationStack { FindHubView(start: p) }
+            NavigationStack { PlaceDetailView(place: p) }
         }
     }
 

@@ -44,6 +44,9 @@ struct ToolsView: View {
                 Tool(id: "find", title: "Ritrova", hint: "Torna a un punto o ripercorri il tragitto", symbol: "location.north.circle.fill"),
                 [Tool(id: "coords", title: "Formati di coordinate", short: "Coordinate", hint: "UTM, MGRS, Plus Code", symbol: "mappin.and.ellipse"),
                  Tool(id: "distance", title: "Distanza", hint: "Con GPS o contapassi", symbol: "figure.walk")]),
+            .pair(
+                Tool(id: "map", title: "Mappa", hint: "Carte anche senza rete", symbol: "map.fill"),
+                Tool(id: "route", title: "Rotta", hint: "Segui una direzione", symbol: "location.north.line.fill")),
             .small([
                 Tool(id: "speed", title: "Tachimetro", hint: "", symbol: "speedometer"),
                 Tool(id: "sos", title: "Emergenza", short: "SOS", hint: "", symbol: "cross.case.fill", tint: Theme.signal),
@@ -63,8 +66,10 @@ struct ToolsView: View {
             .pair(
                 Tool(id: "tonight", title: "Stasera nel cielo", short: "Stasera", hint: "Pianeti, Luna, ISS", symbol: "moon.stars.fill"),
                 Tool(id: "events", title: "Eclissi, congiunzioni e meteore", short: "Eventi", hint: "Calendario del cielo", symbol: "calendar.badge.clock")),
+            .pair(
+                Tool(id: "sun", title: "Sole", hint: "Alba, tramonto, crepuscoli", symbol: "sunrise.fill"),
+                Tool(id: "light", title: "Luce del giorno", short: "Luce", hint: "Ora dorata e ora blu", symbol: "sun.horizon.fill")),
             .small([
-                Tool(id: "sun", title: "Sole", hint: "", symbol: "sunrise.fill"),
                 Tool(id: "planets", title: "Pianeti", hint: "", symbol: "globe.europe.africa"),
                 Tool(id: "planetarium", title: "Planetario", hint: "", symbol: "moon.stars"),
                 Tool(id: "sextant", title: "Sestante", hint: "", symbol: "scope")]),
@@ -102,6 +107,9 @@ struct ToolsView: View {
         case "find": FindHubView()
         case "coords": CoordinateFormatsView()
         case "sos": EmergencyView()
+        case "map": OfflineMapView()
+        case "route": RouteView()
+        case "light": LightView()
         default: MeasureView()
         }
     }
