@@ -8,6 +8,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'capabilities.dart';
 import 'compass.dart';
+import 'declination.dart';
 import 'location.dart';
 
 class PlaceInfo {
@@ -26,6 +27,8 @@ class HomeSensors extends ChangeNotifier {
   double _lastHeading = 0;
   bool hasHeading = false;
 
+  bool trueNorth = false;
+  double declination = 0;
   double? pressure; // hPa
   double? baroOffset;
   double? internetAlt;
@@ -39,6 +42,7 @@ class HomeSensors extends ChangeNotifier {
   Future<void> init() async {
     final p = await SharedPreferences.getInstance();
     preferredAltitude = p.getInt('altSource') ?? (caps.barometer ? 0 : 1);
+    trueNorth = p.getBool('trueNorth') ?? false;
     caps.addListener(_start);
     place.addListener(_onPlace);
     _start();
@@ -64,8 +68,9 @@ class HomeSensors extends ChangeNotifier {
   }
 
   void _onCompass() {
-    final h = compass.heading;
-    if (h == null) return;
+    final raw = compass.heading;
+    if (raw == null) return;
+    final h = trueNorth ? (raw + declination + 360) % 360 : raw;
     if (!hasHeading) {
       headingUnwrapped = h;
     } else {
@@ -132,7 +137,21 @@ class HomeSensors extends ChangeNotifier {
   }
 
   // ---- luogo e quota da internet
+  void _updateDecl() {
+    try {
+      declination = Declination.at(place.lat, place.lon, altKm: (place.alt.isFinite ? place.alt : 0) / 1000);
+    } catch (_) {}
+  }
+
+  Future<void> setTrueNorth(bool v) async {
+    trueNorth = v;
+    hasHeading = false;
+    (await SharedPreferences.getInstance()).setBool('trueNorth', v);
+    notifyListeners();
+  }
+
   void _onPlace() {
+    _updateDecl();
     _calibrate(false);
     _fetchInfo();
     _fetchElevation();

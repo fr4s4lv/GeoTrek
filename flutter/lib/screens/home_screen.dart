@@ -194,7 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
           dial: CustomPaint(painter: CompassPainter(cStyle, h.headingUnwrapped)),
           label: 'Direzione',
           value: h.hasHeading ? '${h.heading.round() % 360}° ${_cardinal(h.heading)}' : '–',
-          note: !h.caps.ready ? '' : (compassOk ? (h.hasHeading ? 'Nord magnetico' : 'Cerco la direzione…') : 'Sensore non disponibile'),
+          note: !h.caps.ready ? '' : (compassOk ? (h.hasHeading ? (h.trueNorth ? 'Nord geografico' : 'Nord magnetico') : 'Cerco la direzione…') : 'Sensore non disponibile'),
           noteColor: compassOk ? Colors.white54 : GT.signal,
           tap: () => _fullCompass(h),
           long: _pickCompass,
@@ -359,7 +359,16 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (c) => SafeArea(
         child: ListenableBuilder(
           listenable: h,
-          builder: (c, _) => GridView.count(
+          builder: (c, _) => Column(mainAxisSize: MainAxisSize.min, children: [
+            SwitchListTile(
+              title: const Text('Nord geografico (invece del magnetico)'),
+              subtitle: Text('Declinazione qui: ${h.declination >= 0 ? '+' : '−'}${h.declination.abs().toStringAsFixed(1).replaceAll('.', ',')}°', style: const TextStyle(fontSize: 12)),
+              value: h.trueNorth,
+              onChanged: h.setTrueNorth,
+            ),
+            Flexible(
+              child: GridView.count(
+            shrinkWrap: true,
             padding: const EdgeInsets.all(16),
             crossAxisCount: 2,
             mainAxisSpacing: 20,
@@ -387,7 +396,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ]),
                 ),
             ],
-          ),
+              ),
+            ),
+          ]),
         ),
       ),
     );
@@ -447,7 +458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(children: [
                   Expanded(child: Center(child: AspectRatio(aspectRatio: 1, child: CustomPaint(painter: CompassPainter(cStyle, h.headingUnwrapped))))),
                   Text(h.hasHeading ? '${h.heading.round() % 360}° ${_cardinal(h.heading)}' : '–', style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w600)),
-                  Text(h.caps.accelerometer && h.caps.magnetometer ? 'Nord magnetico' : 'Sensore non disponibile', style: const TextStyle(color: Colors.white60)),
+                  Text(h.caps.accelerometer && h.caps.magnetometer ? (h.trueNorth ? 'Nord geografico' : 'Nord magnetico') : 'Sensore non disponibile', style: const TextStyle(color: Colors.white60)),
                   const SizedBox(height: 12),
                   const Text('Tieni premuto lo strumento per cambiare modello', style: TextStyle(fontSize: 11, color: Colors.white54)),
                 ]),

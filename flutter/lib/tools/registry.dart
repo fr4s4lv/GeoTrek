@@ -1,3 +1,6 @@
+import '../screens/map_screen.dart';
+import '../screens/route_screen.dart';
+import '../screens/daylight_screen.dart';
 import 'package:flutter/material.dart';
 import '../core/capabilities.dart';
 import 'units.dart';
@@ -69,6 +72,10 @@ final List<ToolGroup> toolGroups = [
       Tool('coords', 'Formati di coordinate', Icons.place, short: 'Coordinate', hint: 'UTM, MGRS, Plus Code', builder: (c) => const CoordsScreen()),
       Tool('distance', 'Distanza', Icons.directions_walk, hint: 'Con GPS', need: Need.location, builder: (c) => const DistanceScreen()),
     ]),
+    ToolRow(RowKind.pair, [
+      Tool('map', 'Mappa', Icons.map, hint: 'Carte anche senza rete', builder: (c) => const MapScreen()),
+      Tool('route', 'Rotta', Icons.navigation, hint: 'Segui una direzione', need: Need.magnetometer, builder: (c) => const RouteScreen()),
+    ]),
     ToolRow(RowKind.small, [
       Tool('speed', 'Tachimetro', Icons.speed, need: Need.location, builder: (c) => const SpeedScreen()),
       Tool('sos', 'Emergenza', Icons.medical_services, short: 'SOS', tint: _signal, builder: (c) => const EmergencyScreen()),
@@ -92,8 +99,11 @@ final List<ToolGroup> toolGroups = [
       Tool('tonight', 'Stasera nel cielo', Icons.nights_stay, short: 'Stasera', hint: 'Pianeti, Luna, ISS', builder: (c) => const TonightScreen()),
       Tool('events', 'Eclissi, congiunzioni e meteore', Icons.event, short: 'Eventi', hint: 'Calendario del cielo', builder: (c) => const EventsScreen()),
     ]),
+    ToolRow(RowKind.pair, [
+      Tool('sun', 'Sole', Icons.wb_sunny, hint: 'Alba, tramonto, crepuscoli', builder: (c) => const SunScreen()),
+      Tool('daylight', 'Luce del giorno', Icons.wb_twilight, short: 'Luce', hint: 'Ora dorata e ora blu', builder: (c) => const DaylightScreen()),
+    ]),
     ToolRow(RowKind.small, [
-      Tool('sun', 'Sole', Icons.wb_sunny, builder: (c) => const SunScreen()),
       Tool('planets', 'Pianeti', Icons.public, builder: (c) => const PlanetsScreen()),
       Tool('planetarium', 'Planetario', Icons.stars, builder: (c) => const PlanetariumScreen()),
       Tool('sextant', 'Sestante', Icons.my_location, need: Need.magnetometer, builder: (c) => const SextantScreen()),

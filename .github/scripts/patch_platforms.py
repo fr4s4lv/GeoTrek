@@ -18,7 +18,7 @@ for name in ("DebugProfile", "Release"):
     if os.path.exists(p):
         s = open(p, encoding="utf8").read()
         add = ""
-        for k in ("com.apple.security.network.client", "com.apple.security.personal-information.location"):
+        for k in ("com.apple.security.network.client", "com.apple.security.personal-information.location", "com.apple.security.files.user-selected.read-write", "com.apple.security.files.downloads.read-write"):
             if k not in s:
                 add += f"\t<key>{k}</key>\n\t<true/>\n"
         s = s.replace("</dict>", add + "</dict>", 1)

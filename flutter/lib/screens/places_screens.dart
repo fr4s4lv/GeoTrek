@@ -11,6 +11,10 @@ import '../core/geo.dart';
 import '../core/scope.dart';
 import '../core/store.dart';
 import '../core/theme.dart';
+import '../core/gpx_io.dart';
+import '../core/track_stats.dart';
+import '../widgets/profile_chart.dart';
+import 'map_screen.dart';
 import 'sky_common.dart';
 
 String fullDate(DateTime d) => '${d.day}/${two(d.month)}/${d.year} ${hm(d)}';
@@ -415,10 +419,12 @@ class _TrackScreenState extends State<TrackScreen> {
               child: ListView(padding: const EdgeInsets.all(16), children: [
                 if (error != null) Padding(padding: const EdgeInsets.all(8), child: Text(error!, style: const TextStyle(color: GT.signal))),
                 if (pts.length > 1) SizedBox(height: 200, child: CustomPaint(size: Size.infinite, painter: _TrackPainter(pts))),
+                if (pts.length > 2) Card(child: Padding(padding: const EdgeInsets.all(12), child: ProfileChart(TrackStats.of(Track('', start ?? DateTime.now(), 0, dist, up, down, maxSpeed, pts))))),
                 infoCard(recording ? 'In registrazione' : (pts.isEmpty ? 'Nuovo percorso' : 'In pausa'), [
                   kv('Tempo', '${two(elapsed.inHours)}:${two(elapsed.inMinutes % 60)}:${two(elapsed.inSeconds % 60)}'),
                   kv('Distanza', distText(dist)),
                   kv('Salita / discesa', '${up.round()} m / ${down.round()} m'),
+                  if (pts.isNotEmpty) kv('Quota attuale', '${pts.last.alt.round()} m'),
                   kv('Velocità massima', '${fnum(maxSpeed * 3.6, 1)} km/h'),
                 ]),
                 const SizedBox(height: 8),
@@ -434,7 +440,32 @@ class _TrackScreenState extends State<TrackScreen> {
                   if (pts.isNotEmpty) OutlinedButton.icon(onPressed: _finish, icon: const Icon(Icons.stop), label: const Text('Termina')),
                 ]),
                 const SizedBox(height: 16),
-                if (s.store.tracks.isNotEmpty) const Text('Percorsi salvati', style: TextStyle(color: Colors.white60)),
+                Row(children: [
+                  const Expanded(child: Text('Percorsi salvati', style: TextStyle(color: Colors.white60))),
+                  TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MapScreen())),
+                    icon: const Icon(Icons.map, size: 16),
+                    label: const Text('Mappa'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      try {
+                        final list = await pickGpx();
+                        if (list.isEmpty) {
+                          if (context.mounted) _toast(context, 'Nessun percorso trovato nel file');
+                          return;
+                        }
+                        s.store.tracks.insertAll(0, list);
+                        await s.store.save();
+                        if (context.mounted) _toast(context, list.length == 1 ? 'Percorso importato' : '${list.length} percorsi importati');
+                      } catch (_) {
+                        if (context.mounted) _toast(context, 'Impossibile leggere il file');
+                      }
+                    },
+                    icon: const Icon(Icons.file_open, size: 16),
+                    label: const Text('Importa GPX'),
+                  ),
+                ]),
                 for (final t in s.store.tracks)
                   Card(
                     child: ListTile(
@@ -490,26 +521,51 @@ class TrackDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    final st = TrackStats.of(t);
     final d = Duration(seconds: t.duration.round());
+    final avg = st.moving.inSeconds > 0 ? t.distance / st.moving.inSeconds * 3.6 : 0.0;
     return skyScaffold(t.name, [
       if (t.points.length > 1) SizedBox(height: 220, child: CustomPaint(size: Size.infinite, painter: _TrackPainter(t.points))),
+      const SizedBox(height: 8),
+      if (t.points.length > 1) Card(child: Padding(padding: const EdgeInsets.all(12), child: ProfileChart(st))),
       infoCard(fullDate(t.start), [
-        kv('Durata', '${two(d.inHours)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}'),
         kv('Distanza', distText(t.distance)),
-        kv('Salita / discesa', '${t.ascent.round()} m / ${t.descent.round()} m'),
-        kv('Velocità media', d.inSeconds == 0 ? '–' : '${fnum(t.distance / d.inSeconds * 3.6, 1)} km/h'),
+        kv('Durata totale', clock(d)),
+        kv('In movimento', clock(st.moving)),
+        kv('Velocità media (in movimento)', st.moving.inSeconds == 0 ? '–' : '${fnum(avg, 1)} km/h'),
         kv('Velocità massima', '${fnum(t.maxSpeed * 3.6, 1)} km/h'),
+        kv('Salita / discesa', '${t.ascent.round()} m / ${t.descent.round()} m'),
+        kv('Quota minima / massima', '${st.minAlt.round()} m / ${st.maxAlt.round()} m'),
+        kv('Pendenza massima', 'salita ${st.maxGrade.round()}% · discesa ${st.maxDescentGrade.abs().round()}%'),
+        kv('Tempo stimato (Naismith)', clock(st.naismith)),
         kv('Punti registrati', '${t.points.length}'),
       ]),
       const SizedBox(height: 12),
-      Wrap(spacing: 8, children: [
+      Wrap(spacing: 8, runSpacing: 8, children: [
         FilledButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => MapScreen(track: t))),
+          icon: const Icon(Icons.map),
+          label: const Text('Mappa'),
+        ),
+        FilledButton.tonalIcon(
+          onPressed: () async {
+            try {
+              _toast(context, await exportGpx(t));
+            } catch (_) {
+              Clipboard.setData(ClipboardData(text: t.gpx()));
+              if (context.mounted) _toast(context, 'Condivisione non riuscita: GPX copiato negli appunti');
+            }
+          },
+          icon: const Icon(Icons.ios_share),
+          label: const Text('Esporta GPX'),
+        ),
+        OutlinedButton.icon(
           onPressed: () {
             Clipboard.setData(ClipboardData(text: t.gpx()));
             _toast(context, 'GPX copiato negli appunti');
           },
           icon: const Icon(Icons.copy),
-          label: const Text('Copia GPX'),
+          label: const Text('Copia'),
         ),
         OutlinedButton.icon(
           onPressed: () async {
