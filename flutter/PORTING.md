@@ -27,3 +27,12 @@
 ## Immagini
 Le immagini (cartella `GeoTrek/Art`, circa 178 MB) non sono duplicate nel repository: il workflow le copia in `flutter/assets/art/` prima della build.
 Sono usate nelle schede delle costellazioni (carte IAU, fotografie, carte dettagliate, Bayer, Hevelius, Jamieson), nelle costellazioni antiche e nel planetario (tavole d'atlante e Hevelius ancorato alle stelle, menu regolazioni).
+
+## Aggiunte di gennaio 2027
+- Mappa offline (carte OpenStreetMap / OpenTopoMap salvate sul dispositivo), punti e percorsi sulla mappa.
+- Percorsi: profilo altimetrico interattivo, tempo in movimento, pendenza massima, tempo stimato (Naismith), importazione ed esportazione GPX, Ritrova a ritroso lungo un tragitto.
+- Rotta (direzione da seguire, anche verso un punto), nord geografico con declinazione magnetica WMM2025 (valida 2025–2030).
+- Luce del giorno (ora dorata, ora blu, conto alla rovescia).
+- Barometro: 48 ore di storico e avviso di calo rapido. SOS: SMS, WhatsApp, condivisione, chiamata al 112 e testo da dettare.
+- Coordinate: ricerca di un luogo per nome. Convertitore: pendenza, ritmo, cucina.
+- Non fatto: avvisi (notifiche) prima del tramonto.
